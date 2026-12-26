@@ -890,8 +890,9 @@ Board.prototype.drawTile = function drawTile(location, tile, replace) {
         return;
     }
 
-    if ($.isArray(data.tiles) && data.tiles.indexOf(tile) === -1) {
+    if (tile && $.isArray(data.tiles) && data.tiles.indexOf(tile) === -1) {
         // unknown tile type: ignore instead of drawing a broken sprite
+        // (tile nulo = borracha apagando: precisa continuar!)
         return;
     }
 
@@ -1096,10 +1097,11 @@ Board.prototype.restrictionLayerImport = function restrictionLayerImport(restric
 Board.prototype.clear = function clear() {
     var board = this;
 
-    this.tiles.forEach(function (cTiles) {
+    (this.tiles || []).forEach(function (cTiles) {
         if (cTiles) {
             cTiles.forEach(function (tile) {
-                tile.remove();
+                // Nossa Fazenda: células apagadas pela borracha ficam como null
+                if (tile) { tile.remove(); }
             });
         }
     });
