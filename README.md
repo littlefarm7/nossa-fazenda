@@ -79,3 +79,19 @@ Obrigado também a `/u/zaxcz` (imagens dos mapas), `/u/Jurk0wski` (tamanhos das 
 **Stardew Valley** é criação de **ConcernedApe** (concernedape.com). Este é um projeto de fã, sem fins comerciais, sem anúncios e sem vínculo oficial — feito por amor à Momolada <3. 💛
 
 Fontes adicionais: [MQTT.js](https://github.com/mqttjs/MQTT.js) (MIT), [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT), [Foundation 5](https://get.foundation/) (MIT), [Font Awesome 4.7](https://fontawesome.com/v4/) (MIT), [jQuery](https://jquery.com/) (MIT), [Snap.svg](http://snapsvg.io/) (Apache-2.0).
+
+
+---
+
+## 🆕 Nossa Fazenda 2.0 (totalmente novo, inspirado no stardewplanner.com)
+
+**Link:** https://littlefarm7.github.io/nossa-fazenda/novo/
+
+Um planejador **reescrito do zero** (engine própria em Canvas 2D, sem Snap.svg), com o visual e as mecânicas do stardewplanner.com + o nosso cantinho do casal:
+
+- Mapa em tela cheia com **barra lateral de categorias** (Construções, Caminhos e pisos, Cercas e luzes, Máquinas, Aspersores, Cultivos, Árvores e terreno) e painel de itens com miniaturas.
+- Colocar construções, pintar tiles arrastando, **retângulo com Shift**, borracha (clique/arraste/botão direito), **mover construções** (✋), Ctrl+Z/Y.
+- **Configurações**: mapa da fazenda, **Estação do ano** (Primavera/Verão/Outono/Inverno no mapa Padrão), **mostrar alcance dos aspersores**, grade, colisão e **zoom 50%–150%**.
+- **Salvos** em 4 espaços, salvar imagem (PNG), exportar/importar plano (.json) e **zerar cache**.
+- **Multiplayer** em tempo real (link + QR + WhatsApp), presença, "oi/beijinho", **chat estilo Stardew Valley** (`T` abre, `Enter` envia, `Esc` fecha, `/emote coração`, painel de emotes, balões, som, histórico compartilhado).
+- **Recadinho da Momolada <3** (gaveta 💛) e a **declaração de amor** para Myrella toda vez que o app inicia.

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nossa Fazenda 2.0 💛 — Planejador de Stardew Valley</title>
+<meta name="description" content="Nossa Fazenda 2.0 — planejador de Stardew Valley feito com amor para Myrella (Momolada <3), com multiplayer em tempo real.">
+<meta name="theme-color" content="#1c1712">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css?v=1">
+</head>
+<body>
+
+<!-- 💛 Declaração de amor — toda vez que o app inicia 💛 -->
+<div class="love-splash" id="loveSplash" role="dialog" aria-modal="true" aria-label="Uma declaração de amor para Myrella">
+    <div class="love-card">
+        <div class="love-kicker">✨ uma mensagem do seu amor antes de começar ✨</div>
+        <div class="love-flowers"><span>🌻</span><span>💛</span><span>🌻</span></div>
+        <h1 class="love-for">Para a minha <em>Momolada &lt;3</em></h1>
+        <h2 class="love-name">Myrella</h2>
+        <p class="love-text" id="loveText"></p>
+        <button type="button" class="btn primary" id="loveEnter">Entrar no nosso cantinho 💛</button>
+        <div class="love-sign">com todo o amor do seu namorado · feito só pra você 🌻</div>
+    </div>
+</div>
+
+<div class="app" id="app" hidden>
+    <header class="topbar">
+        <div class="brand">🌻 <b>Nossa Fazenda</b> <span>2.0</span></div>
+        <div class="pills">
+            <span class="pill" id="roomPill">🌱 Plano solo</span>
+            <span class="pill save" id="savePill">Salvo ✓</span>
+            <span class="pill partner" id="partnerPill" hidden></span>
+        </div>
+        <div class="top-actions">
+            <button type="button" id="btnUndo" title="Desfazer (Ctrl+Z)">↶</button>
+            <button type="button" id="btnRedo" title="Refazer (Ctrl+Y)">↷</button>
+            <button type="button" class="accent" id="btnShare" title="Compartilhar nosso plano (multiplayer)">💌 Compartilhar</button>
+            <button type="button" id="btnNotes" title="Nosso cantinho 💛">💛</button>
+            <button type="button" id="btnSettings" title="Configurações">⚙️</button>
+        </div>
+    </header>
+
+    <main class="stage" id="stage">
+        <div class="mapwrap" id="mapWrap"><canvas id="map"></canvas></div>
+    </main>
+
+    <button type="button" class="tab-btn" id="btnChat" title="Chat (T)">💬<span class="dot" id="chatDot" hidden></span></button>
+    <div class="zoombar">
+        <button type="button" id="zoomOut" title="Diminuir zoom">−</button>
+        <span id="zoomLabel">100%</span>
+        <button type="button" id="zoomIn" title="Aumentar zoom">+</button>
+    </div>
+
+    <aside class="toolbar" id="toolbar"></aside>
+
+    <section class="item-panel" id="itemPanel" hidden>
+        <div class="ip-head">
+            <b id="ipTitle">Itens</b>
+            <button type="button" id="ipClose" title="Fechar">✕</button>
+        </div>
+        <div class="ip-tools">
+            <button type="button" id="toolSelect" class="on" title="Selecionar / mover (V)">✋ Mover</button>
+            <button type="button" id="toolErase" title="Borracha (E)">🧽 Borracha</button>
+        </div>
+        <div class="ip-hint" id="ipHint">Clique num item para colocar no mapa.</div>
+        <div class="ip-grid" id="ipGrid"></div>
+    </section>
+</div>
+
+<!-- boas-vindas -->
+<div class="overlay" id="welcome" hidden>
+    <div class="card welcome">
+        <div class="w-emoji">🌻 💛 🌻</div>
+        <h2>Nossa Fazenda <span>2.0</span></h2>
+        <p class="w-sub">Um cantinho só nosso para planejar a fazenda dos nossos sonhos no <b>Stardew Valley</b>.<br><span class="w-love">Feito com 💛 para a minha Momolada &lt;3 — Myrella.</span></p>
+        <div class="names2" id="welcomeNames">
+            <label>Seu nome<input type="text" id="wNameA" maxlength="20" placeholder="ex.: Myrella" autocomplete="off"></label>
+            <label id="wLoveLabel">Nome do amor<input type="text" id="wNameB" maxlength="20" placeholder="ex.: Momolada &lt;3" autocomplete="off"></label>
+        </div>
+        <p class="w-room" id="wRoomNote" hidden>Você abriu um link compartilhado 💌 Digite seu nome para entrar no plano de vocês.</p>
+        <div class="w-actions">
+            <button type="button" class="btn primary" id="welcomeGo">Começar a planejar 💛</button>
+        </div>
+    </div>
+</div>
+
+<!-- configurações -->
+<div class="modal" id="settingsModal" hidden>
+    <div class="modal-bg" data-close="settingsModal"></div>
+    <div class="card settings-card">
+        <button type="button" class="x" data-close="settingsModal">✕</button>
+        <h2>Configurações ⚙️</h2>
+        <div class="grid2">
+            <label class="field">Mapa da fazenda<select id="setFarm"></select></label>
+            <label class="field">Estação do ano<select id="setSeason"><option value="spring">Primavera</option><option value="summer">Verão</option><option value="fall">Outono</option><option value="winter">Inverno</option></select></label>
+        </div>
+        <div class="sbox">
+            <h3>Efeitos e exibição</h3>
+            <div class="checks">
+                <label><input type="checkbox" id="setRanges"> Mostrar alcance dos aspersores</label>
+                <label><input type="checkbox" id="setGrid"> Mostrar grade</label>
+                <label><input type="checkbox" id="setCollision"> Colisão (bloquear lugares inválidos)</label>
+                <label><input type="checkbox" id="setSound"> Sons do chat</label>
+            </div>
+        </div>
+        <div class="zoomrow"><label for="setZoom">Zoom</label><input type="range" id="setZoom" min="50" max="150" step="5" value="100"><span id="setZoomVal">100%</span></div>
+        <p class="mini">A estação muda o cenário do mapa Padrão (Primavera, Verão, Outono e Inverno). Tudo do plano sincroniza com o amor; zoom e som são só deste aparelho.</p>
+        <div class="actions-row"><button type="button" class="btn ghost" id="setReset">Restaurar padrões</button><button type="button" class="btn primary" data-close="settingsModal">Pronto</button></div>
+    </div>
+</div>
+
+<!-- salvos -->
+<div class="modal" id="savesModal" hidden>
+    <div class="modal-bg" data-close="savesModal"></div>
+    <div class="card saves-card">
+        <button type="button" class="x" data-close="savesModal">✕</button>
+        <h2>Salvos 💾</h2>
+        <p class="lead">Guarde até 4 versões do plano neste aparelho. Carregar um salvo substitui o plano atual (na sala compartilhada, vale para vocês dois).</p>
+        <div class="slots" id="slots"></div>
+        <div class="saves-actions">
+            <button type="button" class="btn ghost small" id="savesPng">🖼️ Salvar imagem (PNG)</button>
+            <button type="button" class="btn ghost small" id="savesJson">📄 Exportar plano (.json)</button>
+            <button type="button" class="btn ghost small" id="savesImport">📂 Importar plano</button>
+        </div>
+    </div>
+</div>
+
+<!-- compartilhar (multiplayer) -->
+<div class="modal" id="shareModal" hidden>
+    <div class="modal-bg" data-close="shareModal"></div>
+    <div class="card share-card">
+        <button type="button" class="x" data-close="shareModal">✕</button>
+        <h2>Compartilhar nosso plano 💌</h2>
+        <div id="shareEmpty">
+            <p>Crie um <b>link mágico</b> para esta fazenda. Quem abrir o link entra no mesmo plano e edita junto com você, em tempo real (multiplayer).</p>
+            <ul class="points">
+                <li>💛 Vocês dois editam o mesmo mapa ao mesmo tempo.</li>
+                <li>📱 Funciona no computador e no celular.</li>
+                <li>💾 O plano fica salvo sozinho em cada aparelho.</li>
+            </ul>
+            <button type="button" class="btn primary wide" id="createRoom">Criar nosso link compartilhado</button>
+        </div>
+        <div id="shareLive" hidden>
+            <div class="share-status" id="shareStatus">Conectando...</div>
+            <label class="lab" for="shareUrl">Link do nosso plano</label>
+            <div class="copyrow"><input type="text" id="shareUrl" readonly><button type="button" class="btn primary" id="copyLink">🔗 Copiar</button></div>
+            <div class="share-actions">
+                <a class="btn wa" id="shareWa" target="_blank" rel="noopener">🟢 Mandar no WhatsApp</a>
+                <button type="button" class="btn ghost" id="waveBtn">👋 Mandar um oi</button>
+                <button type="button" class="btn ghost" id="kissBtn">💋 Beijinho</button>
+            </div>
+            <div class="qr" id="qr"></div>
+            <p class="mini">Quem tiver o link consegue ver e editar o plano — guardem só entre vocês. 🤫</p>
+            <button type="button" class="linkbtn" id="leaveRoom">Sair desta sala (o plano continua salvo aqui)</button>
+        </div>
+    </div>
+</div>
+
+<!-- nosso cantinho -->
+<aside class="drawer" id="notesDrawer" aria-hidden="true">
+    <div class="drawer-head"><h2>💛 Nosso cantinho</h2><button type="button" class="x" id="notesClose">✕</button></div>
+    <div class="drawer-body">
+        <p class="lead">Tudo aqui é compartilhado com o amor quando vocês estão na mesma sala (multiplayer). 💛</p>
+        <section class="fgroup">
+            <h3>Quem tá planejando</h3>
+            <div class="grid2">
+                <label>Você<input type="text" id="noteNameMe" maxlength="20" placeholder="Seu nome" autocomplete="off"></label>
+                <label>Seu amor<input type="text" id="noteNameLove" maxlength="20" placeholder="Nome do amor" autocomplete="off"></label>
+            </div>
+        </section>
+        <section class="fgroup love-letter">
+            <h3>Recadinho da Momolada &lt;3</h3>
+            <p class="recado" id="recadoText"></p>
+            <button type="button" class="btn primary small" id="recadoNext">💌 Outro recadinho</button>
+        </section>
+        <section class="fgroup">
+            <h3>Nosso recado</h3>
+            <textarea id="noteText" rows="4" maxlength="800" placeholder="Deixe um recado fofo ou combinem o próximo passo da fazenda..."></textarea>
+        </section>
+        <section class="fgroup cache-box">
+            <h3>Cache do aparelho</h3>
+            <p>Limpa os dados locais do app neste navegador (rascunho, planos em cache, nomes, slots e preferências), sai da sala e recarrega do zero. O plano da sala compartilhada não é apagado.</p>
+            <button type="button" class="btn ghost wide" id="clearCache">🧹 Zerar cache e recarregar</button>
+        </section>
+    </div>
+</aside>
+<div class="drawer-bg" id="drawerBg" hidden></div>
+
+<!-- chat -->
+<div class="chat" id="chat">
+    <div class="chat-log" id="chatLog" aria-live="polite"></div>
+    <form class="chat-box" id="chatForm" autocomplete="off" hidden>
+        <button type="button" class="chat-ebtn" id="chatEmoteBtn" title="Emotes (/emote coração)">☺</button>
+        <input type="text" id="chatInput" maxlength="240" placeholder="Digite uma mensagem..." autocomplete="off" aria-label="Mensagem do chat">
+        <button type="submit" class="chat-send" title="Enviar (Enter)">➤</button>
+    </form>
+    <div class="chat-emotes" id="chatEmotes" hidden></div>
+</div>
+<div class="emote-bubble" id="emoteBubble" hidden></div>
+
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="heartburst" id="heartburst" aria-hidden="true"></div>
+
+<script src="../vendor/mqtt.min.js"></script>
+<script src="../vendor/qrcode.js"></script>
+<script src="../js/data/sprites.js"></script>
+<script src="../js/data/layouts.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/app.js?v=2"></script>
+</body>
+</html>
