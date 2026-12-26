@@ -13,8 +13,6 @@ function Building(board, id, x, y, dontPlace, disabled, restriction) {
     this.placed = false;
     this.restriction = restriction || 'buildable';
     this.disabled = disabled;
-    this.x = x;
-    this.y = y;
 
     if (!this.data) {
         console.log('Unable to add building, using placeholder ', id);
@@ -22,20 +20,29 @@ function Building(board, id, x, y, dontPlace, disabled, restriction) {
         this.data = data.buildings[id];
     }
 
+    // Nossa Fazenda: o desenho pode ser maior que a "pegada" (sprites completos, com telhado/torre)
+    this.artW = this.data.artW || this.data.width;
+    this.artH = this.data.artH || this.data.height;
+    this.artDx = this.data.artDx || 0;
+    this.artDy = this.data.artDy || 0;
+
     this.sprite = this.R.use(id);
 
     this.sprite.attr({
-        width: this.data.width,
-        height: this.data.height,
+        width: this.artW,
+        height: this.artH,
         'data-custom-type': 'building'
     });
 
     this.deleted = false;
     this.uuid = Board.generateGUID();
 
+    // âncora lógica = canto superior esquerdo da PEGADA (colisão, dados, destaque e arraste)
+    this.x = +x || 0;
+    this.y = +y || 0;
+    this.syncSprite();
+
     if (x && y) {
-        this.sprite.attr('x', x);
-        this.sprite.attr('y', y);
         this.placed = !dontPlace;
     }
 
@@ -50,16 +57,26 @@ function Building(board, id, x, y, dontPlace, disabled, restriction) {
     return this;
 }
 
+/** posiciona o desenho a partir da âncora lógica (aplicando o deslocamento do sprite completo) */
+Building.prototype.syncSprite = function syncSprite() {
+    if (!this.sprite) { return; }
+    this.sprite.attr({
+        x: this.x + this.artDx,
+        y: this.y + this.artDy
+    });
+};
+
 /**
  * As we are using <use> and it doesn't have return correct BBox, we need our own function
+ * (retorna a PEGADA, não o desenho inteiro: é o que vale para colisão/restrição)
  */
 Building.prototype.getBBox = function getBBox() {
     return {
-        x: +this.sprite.attr('x'),
-        y: +this.sprite.attr('y'),
-        width: +this.sprite.attr('width'),
-        height: +this.sprite.attr('height')
-    }
+        x: this.x,
+        y: this.y,
+        width: +this.data.width,
+        height: +this.data.height
+    };
 };
 
 Building.prototype.addEvents = function addEvents() {
@@ -105,18 +122,17 @@ Building.prototype.drawHighlight = function drawHighlight() {
 };
 
 Building.prototype.move = function move(pos) {
-    this.sprite.attr({
-        x: pos.x,
-        y: pos.y
-    });
+    this.x = pos.x;
+    this.y = pos.y;
+    this.syncSprite();
 
     this.moveHighlight();
 };
 
 Building.prototype.moveHighlight = function moveHighlight(noFill) {    
     if (this.highlight) {
-        var highlightX = this.sprite.attr('x') - (this.data.highlight.width / 2 - (this.data.width / 2));
-        var highlightY = this.sprite.attr('y') - (this.data.highlight.height / 2 - (this.data.height / 2));
+        var highlightX = this.x - (this.data.highlight.width / 2 - (this.data.width / 2));
+        var highlightY = this.y - (this.data.highlight.height / 2 - (this.data.height / 2));
         this.highlight.transform('T'+ highlightX +','+ highlightY);
         this.highlight.attr({
             fill: (noFill ? 'none' : (this.data.highlight.color || '#006600')),
@@ -181,8 +197,8 @@ Building.prototype.convertToData = function convertToData() {
     var converted = {
         id: this.uuid,
         type: this.type,
-        x: +this.sprite.attr('x'),
-        y: +this.sprite.attr('y')
+        x: +this.x,
+        y: +this.y
     };
     if (this.restriction && this.restriction !== 'buildable') {
         converted.restriction = this.restriction;

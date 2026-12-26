@@ -88,6 +88,26 @@
     var spriteNames = {};
     var initialized = false;
 
+    /* ------------------------------ 💬 chat ------------------------------ */
+    var CHAT_MAX = 60;
+    var CHAT_EMOTES = [
+        ['heart', '💛', 'coração'], ['happy', '😄', 'feliz'], ['laugh', '😂', 'riso'], ['sad', '😢', 'triste'],
+        ['angry', '😠', 'raiva'], ['surprised', '😲', 'surpresa'], ['kiss', '😘', 'beijo'], ['wave', '👋', 'oi'],
+        ['sunflower', '🌻', 'girassol'], ['sparkle', '✨', 'brilho'], ['idea', '💡', 'ideia'], ['music', '🎵', 'música'],
+        ['sleep', '😴', 'sono'], ['question', '❓', 'dúvida'], ['yes', '✔️', 'sim'], ['no', '✖️', 'não']
+    ];
+    var EMOTE_MAP = {};
+    CHAT_EMOTES.forEach(function (e) { EMOTE_MAP[e[0]] = e; });
+    var chatOpen = false;
+    var chatEmotesOpen = false;
+    var chatSeenIds = {};
+    var chatPrimed = false;
+    var chatIgnoreNextRemote = false;
+    var chatHideTimer = null;
+    var emoteBubbleTimer = null;
+    var chatAudioCtx = null;
+    var chatOfflineHintShown = false;
+
     /* --------------------------- 💛 declaração de amor --------------------------- */
     // Aparece TODA VEZ que o aplicativo inicia (a cada carregamento da página).
     function initLoveSplash() {
@@ -210,7 +230,8 @@
             names: { me: '', love: '' },
             goals: DEFAULT_GOALS.map(function (text) { return { id: randId(8), text: text, done: false }; }),
             note: '',
-            hearts: 0
+            hearts: 0,
+            chat: []
         };
     }
 
@@ -295,6 +316,25 @@
         }
         out.note = cleanStr(m.note, 1200);
         out.hearts = (typeof m.hearts === 'number' && isFinite(m.hearts) && m.hearts >= 0) ? Math.min(Math.floor(m.hearts), 999999) : 0;
+        out.chat = [];
+        if (Array.isArray(m.chat)) {
+            for (var ci = 0; ci < m.chat.length && out.chat.length < CHAT_MAX; ci++) {
+                var cm = m.chat[ci];
+                if (!cm || typeof cm !== 'object') continue;
+                var cid = (typeof cm.id === 'string' && /^[a-zA-Z0-9_-]{1,24}$/.test(cm.id)) ? cm.id : randId(10);
+                var cfrom = cleanStr(cm.from, 20).trim() || 'Amor';
+                var cts = (typeof cm.ts === 'number' && isFinite(cm.ts) && cm.ts > 0) ? cm.ts : 0;
+                if (typeof cm.emote === 'string' && EMOTE_MAP[cm.emote]) {
+                    out.chat.push({ id: cid, from: cfrom, emote: cm.emote, ts: cts });
+                } else {
+                    var ctext = cleanStr(cm.text, 240).trim();
+                    if (!ctext) continue;
+                    out.chat.push({ id: cid, from: cfrom, text: ctext, ts: cts });
+                }
+            }
+            out.chat.sort(function (a, b) { return a.ts - b.ts; });
+            if (out.chat.length > CHAT_MAX) out.chat = out.chat.slice(out.chat.length - CHAT_MAX);
+        }
         return out;
     }
 
@@ -411,6 +451,10 @@
         flat['m:goals'] = JSON.stringify((mm.goals || []).map(function (g) { return [g.text, g.done ? 1 : 0]; }));
         flat['m:note'] = mm.note || '';
         flat['m:hearts'] = String(mm.hearts || 0);
+        (mm.chat || []).forEach(function (c) {
+            if (!c || !c.id) return;
+            flat['c:' + c.id] = JSON.stringify([c.from || '', c.text || '', c.ts || 0, c.emote || '']);
+        });
         return flat;
     }
 
@@ -420,7 +464,7 @@
 
     function buildFromFlat(flat) {
         var doc = defaultDoc('regular');
-        var tiles = [], buildings = [];
+        var tiles = [], buildings = [], chatArr = [];
         Object.keys(flat).forEach(function (k) {
             if (k.indexOf('t:') === 0) {
                 var c = k.slice(2).split(',');
@@ -433,8 +477,24 @@
                     if (arr[3] === 'accessible') b.restriction = 'accessible';
                     if (data.buildings && data.buildings[b.type] && isFinite(b.x) && isFinite(b.y)) buildings.push(b);
                 } catch (e) { /* ignore */ }
+            } else if (k.indexOf('c:') === 0) {
+                // mensagem do chat (LWW por id)
+                try {
+                    var cid = k.slice(2);
+                    if (!/^[a-zA-Z0-9_-]{1,24}$/.test(cid)) { return; }
+                    var ca = JSON.parse(flat[k]);
+                    var cfrom = cleanStr(ca[0], 20).trim() || 'Amor';
+                    var cts = +ca[2] || 0;
+                    if (ca[3] && EMOTE_MAP[ca[3]]) {
+                        chatArr.push({ id: cid, from: cfrom, emote: ca[3], ts: cts });
+                    } else {
+                        var ctext = cleanStr(ca[1], 240);
+                        if (ctext.trim()) chatArr.push({ id: cid, from: cfrom, text: ctext, ts: cts });
+                    }
+                } catch (e2) { /* ignore */ }
             }
         });
+        chatArr.sort(function (a, b) { return a.ts - b.ts; });
         tiles.sort(function (a, b) { return a.y - b.y || a.x - b.x; });
         doc.farm = { tiles: tiles, buildings: buildings };
         doc.layout = layouts[flat['o:layout']] ? flat['o:layout'] : 'regular';
@@ -459,6 +519,7 @@
         m.note = cleanStr(flat['m:note'] || '', 1200);
         var h = parseInt(flat['m:hearts'] || '0', 10);
         m.hearts = (isFinite(h) && h >= 0) ? Math.min(h, 999999) : 0;
+        m.chat = chatArr.slice(chatArr.length > CHAT_MAX ? chatArr.length - CHAT_MAX : 0);
         m = sanitizeMeta(m);
         return { doc: sanitizeDoc(doc), meta: m };
     }
@@ -687,6 +748,7 @@
             redoStack = [];
             lastDocSnapshot = r.docSnap;
             updateUndoButtons();
+            try { if (board && board.buildings && board.buildings.length) board.buildingsToTop(); } catch (e) { /* ignore */ }
         }
         if (r.docChanged || r.stamped) onLocalDocChanged();
     }
@@ -856,6 +918,7 @@
         $('#nf-heart-count').text('🌻 ' + meta.hearts + (meta.hearts === 1 ? ' coração plantado' : ' corações plantados'));
         renderGoals();
         updateTitle();
+        renderChat();
     }
 
     function onMetaChanged() {
@@ -871,8 +934,340 @@
         renderMetaUI();
     }
 
+    /* ------------------------------ 💬 chat estilo Stardew ------------------------------ */
+    function chatMyName() {
+        // quem está digitando neste aparelho é sempre "profile.me" (o nome escolhido por quem está usando)
+        return profile.me || (meta.names && meta.names.me) || 'Você';
+    }
+
+    function chatColorFor(name) {
+        var mine = chatMyName();
+        if (name === mine) return '#ffd75e';
+        var n = meta.names || {};
+        if ((n.love && name === n.love && n.love !== mine) || (n.me && name === n.me && n.me !== mine)) return '#ff9fb2';
+        var palette = ['#ff9fb2', '#8fd3ff', '#9be38f', '#ffb86b', '#d7a8ff', '#ffe066'];
+        var h = 0;
+        for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+        return palette[h % palette.length];
+    }
+
+    function primeChat(chat) {
+        (chat || []).forEach(function (m) { if (m && m.id) chatSeenIds[m.id] = true; });
+    }
+
+    function playChatBlip() {
+        try {
+            var AC = global.AudioContext || global.webkitAudioContext;
+            if (!AC) return;
+            if (!chatAudioCtx) chatAudioCtx = new AC();
+            if (chatAudioCtx.state === 'suspended') chatAudioCtx.resume();
+            var t = chatAudioCtx.currentTime;
+            var o = chatAudioCtx.createOscillator(), g = chatAudioCtx.createGain();
+            o.type = 'square';
+            o.frequency.setValueAtTime(740, t);
+            o.frequency.setValueAtTime(988, t + 0.055);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.04, t + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+            o.connect(g); g.connect(chatAudioCtx.destination);
+            o.start(t); o.stop(t + 0.16);
+        } catch (e) { /* sem áudio, tudo bem */ }
+    }
+
+    function showEmoteBubble(emoteKey, mine) {
+        var el = document.getElementById('nf-emote-bubble');
+        var e = EMOTE_MAP[emoteKey];
+        if (!el || !e) return;
+        el.textContent = e[1];
+        el.classList.remove('at-partner', 'at-me');
+        el.classList.add(mine ? 'at-me' : 'at-partner');
+        el.hidden = false;
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = '';
+        clearTimeout(emoteBubbleTimer);
+        emoteBubbleTimer = setTimeout(function () { el.hidden = true; }, 2600);
+    }
+
+    function scrollChatToBottom() {
+        var log = document.getElementById('nf-chat-log');
+        if (log) log.scrollTop = log.scrollHeight;
+    }
+
+    function peekChat() {
+        var log = document.getElementById('nf-chat-log');
+        if (!log) return;
+        log.classList.add('show');
+        clearTimeout(chatHideTimer);
+        if (!chatOpen) {
+            chatHideTimer = setTimeout(function () {
+                if (!chatOpen) log.classList.remove('show');
+            }, 9000);
+        }
+    }
+
+    function updateChatDot() {
+        var dot = document.getElementById('nf-chat-fab-dot');
+        if (dot) dot.hidden = chatOpen || !(meta.chat && meta.chat.length);
+    }
+
+    function renderChat() {
+        var log = document.getElementById('nf-chat-log');
+        if (!log) return;
+        var prevScroll = log.scrollTop;
+        var nearBottom = (log.scrollHeight - log.scrollTop - log.clientHeight) < 40;
+        var chat = meta.chat || [];
+        var hasNewUnseen = false;
+
+        chat.forEach(function (msg) {
+            if (chatSeenIds[msg.id]) return;
+            chatSeenIds[msg.id] = true;
+            if (!chatPrimed) return; // primeira renderização: só marca como vistas
+            var mine = msg.from === chatMyName();
+            hasNewUnseen = true;
+            if (msg.emote) {
+                showEmoteBubble(msg.emote, mine);
+                if (msg.emote === 'heart') burstHearts(6, ['💛', '💖']);
+                else if (msg.emote === 'kiss') burstHearts(6, ['💋', '💖']);
+                else if (msg.emote === 'sunflower') burstHearts(6, ['🌻', '✨']);
+            }
+            if (!mine) playChatBlip();
+        });
+        chatPrimed = true;
+
+        // (re)desenha o histórico
+        log.innerHTML = '';
+        if (!chat.length) {
+            var empty = document.createElement('div');
+            empty.className = 'nf-chat-line is-system';
+            empty.textContent = roomId ? 'Diga um oi para o amor! 💛  (/emote coração · /ajuda)' : 'Compartilhe o plano para conversar com o amor. 💌';
+            log.appendChild(empty);
+        }
+        chat.forEach(function (msg) {
+            var line = document.createElement('div');
+            line.className = 'nf-chat-line' + (msg.emote ? ' is-emote' : '');
+            var name = document.createElement('span');
+            name.className = 'nf-chat-name';
+            name.style.color = chatColorFor(msg.from);
+            name.textContent = msg.from;
+            line.appendChild(name);
+            line.appendChild(document.createTextNode(': '));
+            var body = document.createElement('span');
+            body.className = 'nf-chat-text';
+            if (msg.emote) {
+                body.className += ' nf-chat-emoji';
+                body.textContent = EMOTE_MAP[msg.emote] ? EMOTE_MAP[msg.emote][1] : '💬';
+                body.title = 'emote';
+            } else {
+                body.textContent = msg.text;
+            }
+            line.appendChild(body);
+            log.appendChild(line);
+        });
+
+        if (hasNewUnseen) {
+            peekChat();
+            updateChatDot();
+            scrollChatToBottom();
+        } else if (nearBottom || chatOpen) {
+            scrollChatToBottom();
+        } else {
+            log.scrollTop = prevScroll;
+        }
+    }
+
+    function resolveEmote(word) {
+        var w = String(word || '').toLowerCase().trim();
+        var found = null;
+        CHAT_EMOTES.forEach(function (e) { if (e[0] === w || e[2] === w) found = e[0]; });
+        if (!found && (w === 'amor' || w.indexOf('cora') === 0)) found = 'heart';
+        if (!found && w === 'beijinho') found = 'kiss';
+        if (!found && w === 'oi') found = 'wave';
+        if (!found && w === 'feliz' ) found = 'happy';
+        return found;
+    }
+
+    function pushChat(partial) {
+        var msg = { id: randId(10), from: chatMyName(), ts: Date.now() };
+        if (partial.emote) msg.emote = partial.emote; else msg.text = partial.text;
+        meta.chat = (meta.chat || []).concat([msg]);
+        if (meta.chat.length > CHAT_MAX) meta.chat = meta.chat.slice(meta.chat.length - CHAT_MAX);
+        chatSeenIds[msg.id] = true;
+        if (msg.emote) {
+            showEmoteBubble(msg.emote, true);
+            if (msg.emote === 'heart') burstHearts(5, ['💛', '💖']);
+            else if (msg.emote === 'kiss') burstHearts(5, ['💋', '💖']);
+            else if (msg.emote === 'sunflower') burstHearts(5, ['🌻', '✨']);
+        }
+        onMetaChanged();
+        peekChat();
+        scrollChatToBottom();
+        updateChatDot();
+        if (!roomId && !chatOfflineHintShown) {
+            chatOfflineHintShown = true;
+            toast('Dica: use Compartilhar para criar um link e conversar com o amor em tempo real. 💌');
+        }
+    }
+
+    function sendChatText(raw) {
+        var text = cleanStr(raw, 240).replace(/\s+/g, ' ').trim();
+        if (!text) return;
+        var low = text.toLowerCase();
+        if (low === '/ajuda' || low === '/help') {
+            toast('Chat: T abre, Enter envia, Esc fecha. /emote <coração|feliz|riso|beijo|girassol|...> manda um emoticon. /limpar limpa o chat.');
+            return;
+        }
+        if (low === '/limpar' || low === '/clear') {
+            if (meta.chat && meta.chat.length) {
+                meta.chat = [];
+                hideEmotePanel();
+                onMetaChanged();
+                toast('Chat limpo. 🧹');
+            }
+            return;
+        }
+        var em = text.match(/^\/emote\s+(.+)$/i);
+        if (em) {
+            var key = resolveEmote(em[1]);
+            if (!key) {
+                toast('Emote não encontrado. Experimente: coração, feliz, riso, triste, raiva, surpresa, beijo, oi, girassol, ideia, música, sono…');
+                return;
+            }
+            pushChat({ emote: key });
+            return;
+        }
+        pushChat({ text: text });
+    }
+
+    function welcomeVisible() {
+        var w = document.getElementById('nf-welcome');
+        if (!w) return false;
+        var cs = global.getComputedStyle ? global.getComputedStyle(w) : null;
+        return !w.hidden && (!cs || cs.display !== 'none');
+    }
+
+    function splashVisible() {
+        var sp = document.getElementById('nf-love-splash');
+        if (!sp) return false;
+        var cs = global.getComputedStyle ? global.getComputedStyle(sp) : null;
+        return !!(cs && cs.display !== 'none' && cs.visibility !== 'hidden');
+    }
+
+    function hideEmotePanel() {
+        chatEmotesOpen = false;
+        var p = document.getElementById('nf-chat-emotes');
+        if (p) p.hidden = true;
+    }
+
+    function renderEmotePanel() {
+        var p = document.getElementById('nf-chat-emotes');
+        if (!p) return;
+        p.innerHTML = '';
+        CHAT_EMOTES.forEach(function (e) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = e[1];
+            b.title = '/emote ' + e[2];
+            b.addEventListener('click', function (ev) {
+                ev.preventDefault();
+                pushChat({ emote: e[0] });
+                hideEmotePanel();
+                var input = document.getElementById('nf-chat-input');
+                if (input && chatOpen) input.focus();
+            });
+            p.appendChild(b);
+        });
+    }
+
+    function toggleEmotePanel() {
+        var p = document.getElementById('nf-chat-emotes');
+        if (!p) return;
+        if (!chatEmotesOpen) {
+            renderEmotePanel();
+            p.hidden = false;
+            chatEmotesOpen = true;
+        } else {
+            hideEmotePanel();
+        }
+    }
+
+    function openChat(prefill) {
+        if (splashVisible() || welcomeVisible()) return;
+        chatOpen = true;
+        var el = document.getElementById('nf-chat');
+        if (el) el.classList.add('open');
+        var form = document.getElementById('nf-chat-form');
+        if (form) form.hidden = false;
+        var input = document.getElementById('nf-chat-input');
+        if (input) {
+            if (typeof prefill === 'string' && !input.value) input.value = prefill;
+            setTimeout(function () { try { input.focus(); } catch (e) { /* ignore */ } }, 30);
+        }
+        var log = document.getElementById('nf-chat-log');
+        if (log) log.classList.add('show');
+        clearTimeout(chatHideTimer);
+        renderChat();
+        scrollChatToBottom();
+        updateChatDot();
+    }
+
+    function closeChat() {
+        if (!chatOpen) return;
+        chatOpen = false;
+        hideEmotePanel();
+        var el = document.getElementById('nf-chat');
+        if (el) el.classList.remove('open');
+        var form = document.getElementById('nf-chat-form');
+        if (form) form.hidden = true;
+        var input = document.getElementById('nf-chat-input');
+        if (input) { try { input.blur(); } catch (e) { /* ignore */ } }
+        clearTimeout(chatHideTimer);
+        chatHideTimer = setTimeout(function () {
+            if (!chatOpen) {
+                var log = document.getElementById('nf-chat-log');
+                if (log) log.classList.remove('show');
+            }
+        }, 4500);
+        updateChatDot();
+    }
+
+    function onChatKeydown(e) {
+        var t = e.target || {};
+        var tag = (t.tagName || '').toLowerCase();
+        var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || t.isContentEditable;
+        var key = e.key || '';
+        if (typing) {
+            if (t.id === 'nf-chat-input' && key === 'Escape') {
+                e.preventDefault();
+                closeChat();
+            }
+            return;
+        }
+        if (splashVisible() || welcomeVisible()) return;
+        if (!$('#nf-share-modal').prop('hidden') || $('#nf-notes').hasClass('open')) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (key === 't' || key === 'T') {
+            e.preventDefault();
+            if (!chatOpen) openChat(); else closeChat();
+            return;
+        }
+        if (key === 'Enter' && !chatOpen) {
+            e.preventDefault();
+            openChat();
+            return;
+        }
+        if ((key === 'PageUp' || key === 'PageDown') && (chatOpen || $('#nf-chat-log').hasClass('show'))) {
+            var log = document.getElementById('nf-chat-log');
+            if (log) {
+                e.preventDefault();
+                log.scrollTop += (key === 'PageUp' ? -1 : 1) * Math.max(44, log.clientHeight * 0.6);
+            }
+        }
+    }
+
     /* --------------------------- baralho de eventos --------------------------- */
     function openDrawer() {
+        if (chatOpen) closeChat();
         renderMetaUI();
         $('#nf-notes').addClass('open').attr('aria-hidden', 'false');
         $('#nf-drawer-backdrop').prop('hidden', false);
@@ -886,6 +1281,7 @@
     }
 
     function openShareModal() {
+        if (chatOpen) closeChat();
         stopHeartStamp();
         updateShareModal();
         $('#nf-share-modal').prop('hidden', false);
@@ -1106,6 +1502,7 @@
         pendingRemote = null;
         partner = null;
         lastQrUrl = '';
+        chatIgnoreNextRemote = false;
         updateUrlRoom(id);
         var rooms = readJSON(KEY_ROOMS, {}) || {};
         var cached = rooms[id];
@@ -1115,6 +1512,7 @@
             try {
                 applyDoc(sanitizeDoc(cached.doc), { resetHistory: true });
                 meta = sanitizeMeta(cached.meta);
+                primeChat(meta.chat);
                 stamps = sanitizeStamps(cached.stamps);
                 stampMissing(cached.ts || nowMs());
                 syncBaseline();
@@ -1139,6 +1537,7 @@
                 meta.names = { me: names.me || profile.me || '', love: names.love || '' };
                 // sem carimbos: tudo que vier da sala (com carimbo) tem prioridade sobre estes padrões
                 stamps = {};
+                chatIgnoreNextRemote = true; // histórico que chegar do amor não dispara "mensagem nova"
                 syncBaseline();
                 renderMetaUI();
             } finally { applying = false; }
@@ -1187,6 +1586,11 @@
         refreshLocalChanges();
         var local = captureState();
         var merged = lwwMerge(local, remote);
+        if (chatIgnoreNextRemote) {
+            // histórico que chega ao entrar na sala não deve disparar "mensagem nova"
+            chatIgnoreNextRemote = false;
+            primeChat(merged.meta.chat);
+        }
         var localCanon = canonicalFlat(flattenState(local.doc, local.meta));
         var remoteCanon = canonicalFlat(flattenState(remote.doc, remote.meta));
         var mergedCanon = canonicalFlat(merged.flat);
@@ -1545,6 +1949,7 @@
             return;
         }
         if (key === 'escape') {
+            if (chatOpen) { closeChat(); return; }
             if ($('#nf-notes').hasClass('open')) { closeDrawer(); return; }
             if (!$('#nf-share-modal').prop('hidden')) { closeModal('nf-share-modal'); return; }
             if (stamping) { stopHeartStamp(); return; }
@@ -1733,6 +2138,18 @@
             if (isOn('.count-switch')) renderCount();
         });
 
+        // chat
+        $('#nf-chat-form').on('submit', function (e) {
+            e.preventDefault();
+            var input = document.getElementById('nf-chat-input');
+            var val = input ? input.value : '';
+            if (input) input.value = '';
+            sendChatText(val);
+        });
+        $('#nf-chat-fab').on('click', function (e) { e.preventDefault(); if (chatOpen) closeChat(); else openChat(); });
+        $('#nf-chat-emote-btn').on('click', function (e) { e.preventDefault(); toggleEmotePanel(); });
+        $(document).on('keydown', onChatKeydown);
+
         // teclado global
         $(global).on('keydown', onGlobalKeydown);
 
@@ -1885,6 +2302,12 @@
         stampHeartAt: function (x, y) { return stampHeart(x, y); },
         saveNow: saveNow,
         toast: toast,
+        chat: {
+            open: openChat,
+            close: closeChat,
+            send: sendChatText,
+            isOpen: function () { return chatOpen; }
+        },
         _lwwMerge: lwwMerge,
         _flattenState: flattenState,
         _sanitizeDoc: sanitizeDoc,

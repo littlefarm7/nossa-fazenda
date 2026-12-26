@@ -278,13 +278,18 @@ Board.prototype.placeBuilding = function placeBuilding(id, restriction, building
  * Brings all buildings to top (uses toBack because it is reverted for snapsvg plugin)
  */
 Board.prototype.buildingsToTop = function buildingsToTop(e) {
-    // hold buildings on top
-    this.buildings.forEach(function (b) {
-        if (b) {
-            b.sprite.toBack();
-        }
+    // Nossa Fazenda: ordena pela base da "pegada" (y + altura) para que construções
+    // mais abaixo apareçam na frente das que estão acima, mesmo com sprites altos.
+    var sorted = this.buildings.filter(function (b) { return !!b; }).sort(function (a, b) {
+        var ay = (+a.y || 0) + (+((a.data && a.data.height) || 0));
+        var by = (+b.y || 0) + (+((b.data && b.data.height) || 0));
+        if (ay !== by) { return ay - by; }
+        return ((+a.x || 0) - (+b.x || 0));
     });
-    this.buildings.forEach(function (b) {
+    sorted.forEach(function (b) {
+        b.sprite.toBack();
+    });
+    sorted.forEach(function (b) {
         if (b.highlight) {
             b.highlight.toBack();
         }
@@ -387,6 +392,7 @@ Board.prototype.mousedown = function mousedown(e) {
         }
 
         board.placingBuilding = null;
+        board.buildingsToTop(); // Nossa Fazenda: mantém a ordem de profundidade correta (sprites altos)
 
         if (e.ctrlKey || e.metaKey || e.shiftKey) {
             setTimeout(function () {
@@ -658,11 +664,11 @@ Board.prototype.showBuildingTooltip = function showBuildingTooltip(building){
             tileTooltip.remove();
         }
 
-        const x = +building.sprite.attr('x');
-        const y = +building.sprite.attr('y');
+        const x = +building.x + (building.artDx || 0);
+        const y = +building.y + (building.artDy || 0);
 
         const tooltip = document.createElement('div');
-        tooltip.style = `position: absolute; top: ${y - 30}px; left: ${x}px;`;
+        tooltip.style = `position: absolute; top: ${Math.max(4, y - 26)}px; left: ${x}px;`;
         const editor = document.querySelector('.editor');
         let name = building.type.replace(new RegExp('-', 'g'), ' ');
         if (window.getNFSpriteName) {
@@ -958,7 +964,7 @@ Board.prototype.preDrawSprites = function preDrawSprites() {
 
     Object.keys(data.buildings).forEach(function (b) {
         var building = data.buildings[b];
-        var buildingImage = this.R.image(Board.toFullPath(building.sprite), 0, 0, building.width, building.height);
+        var buildingImage = this.R.image(Board.toFullPath(building.sprite), 0, 0, building.artW || building.width, building.artH || building.height);
         buildingImage.attr({
             id: b
         });

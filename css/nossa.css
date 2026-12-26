@@ -1183,3 +1183,258 @@ body.nf-body {
     .nf-topbar .top-bar-section ul li.tools div.link { padding: 4px 12px; min-height: 38px; font-size: 13px; }
     .nf-topbar .top-bar-section ul li.tools div.link i.sprite-icon { margin-top: 11px; }
 }
+
+/* ------------------ construções: ícones com o sprite completo ------------------ */
+.nf-topbar .sprite-icon.well, .nf-topbar .sprite-icon.silo, .nf-topbar .sprite-icon.stable, .nf-topbar .sprite-icon.barn,
+.nf-topbar .sprite-icon.coop, .nf-topbar .sprite-icon.mill, .nf-topbar .sprite-icon.junimo-hut, .nf-topbar .sprite-icon.shed,
+.nf-topbar .sprite-icon.shipping-bin, .nf-topbar .sprite-icon.fish-pond, .nf-topbar .sprite-icon.gold-clock,
+.nf-topbar .sprite-icon.water-obelisk, .nf-topbar .sprite-icon.earth-obelisk, .nf-topbar .sprite-icon.desert-obelisk,
+.nf-topbar .sprite-icon.island-obelisk, .nf-topbar .sprite-icon.stone-cabin, .nf-topbar .sprite-icon.plank-cabin,
+.nf-topbar .sprite-icon.log-cabin, .nf-topbar .sprite-icon.big-coop, .nf-topbar .sprite-icon.deluxe-coop,
+.nf-topbar .sprite-icon.deluxe-barn, .nf-topbar .sprite-icon.big-shed, .nf-topbar .sprite-icon.pet-bowl,
+.nf-topbar .sprite-icon.hay-pet-bowl, .nf-topbar .sprite-icon.stone-pet-bowl, .nf-topbar .sprite-icon.beach-cabin,
+.nf-topbar .sprite-icon.neighbor-cabin, .nf-topbar .sprite-icon.rustic-cabin, .nf-topbar .sprite-icon.trailer-cabin {
+    background-size: contain; background-repeat: no-repeat; background-position: center bottom;
+}
+.sprite-icon.well { background-image: url('../img/tiles/full/well.png'); }
+.sprite-icon.silo { background-image: url('../img/tiles/full/silo.png'); }
+.sprite-icon.stable { background-image: url('../img/tiles/full/stable.png'); }
+.sprite-icon.barn { background-image: url('../img/tiles/full/barn.png'); }
+.sprite-icon.coop { background-image: url('../img/tiles/full/coop.png'); }
+.sprite-icon.mill { background-image: url('../img/tiles/full/mill.png'); }
+.sprite-icon.junimo-hut { background-image: url('../img/tiles/full/junimo_hut-spring.png'); }
+.sprite-icon.shed { background-image: url('../img/tiles/full/shed.png'); }
+.sprite-icon.shipping-bin { background-image: url('../img/tiles/full/shipping_bin.png'); }
+.sprite-icon.fish-pond { background-image: url('../img/tiles/full/fish_pond.png'); }
+.sprite-icon.gold-clock { background-image: url('../img/tiles/full/gold_clock.png'); }
+.sprite-icon.water-obelisk { background-image: url('../img/tiles/full/water_obelisk.png'); }
+.sprite-icon.earth-obelisk { background-image: url('../img/tiles/full/earth_obelisk.png'); }
+.sprite-icon.desert-obelisk { background-image: url('../img/tiles/full/desert_obelisk.png'); }
+.sprite-icon.island-obelisk { background-image: url('../img/tiles/full/island_obelisk.png'); }
+.sprite-icon.stone-cabin { background-image: url('../img/tiles/full/stone_cabin.png'); }
+.sprite-icon.plank-cabin { background-image: url('../img/tiles/full/plank_cabin.png'); }
+.sprite-icon.log-cabin { background-image: url('../img/tiles/full/log_cabin.png'); }
+.sprite-icon.big-coop { background-image: url('../img/tiles/full/big_coop.png'); }
+.sprite-icon.deluxe-coop { background-image: url('../img/tiles/full/deluxe_coop.png'); }
+.sprite-icon.deluxe-barn { background-image: url('../img/tiles/full/deluxe_barn.png'); }
+.sprite-icon.big-shed { background-image: url('../img/tiles/full/big_shed.png'); }
+.sprite-icon.pet-bowl { background-image: url('../img/tiles/full/pet_bowl-spring.png'); }
+.sprite-icon.hay-pet-bowl { background-image: url('../img/tiles/full/hay_pet_bowl-spring.png'); }
+.sprite-icon.stone-pet-bowl { background-image: url('../img/tiles/full/stone_pet_bowl-spring.png'); }
+.sprite-icon.beach-cabin { background-image: url('../img/tiles/full/beach_cabin.png'); }
+.sprite-icon.neighbor-cabin { background-image: url('../img/tiles/full/neighbor_cabin.png'); }
+.sprite-icon.rustic-cabin { background-image: url('../img/tiles/full/rustic_cabin.png'); }
+.sprite-icon.trailer-cabin { background-image: url('../img/tiles/full/trailer_cabin.png'); }
+
+/* ======================= 💬 Chat estilo Stardew Valley ======================= */
+@font-face {
+    font-family: 'VT323';
+    src: url('../fonts/vt323-latin.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+.nf-chat {
+    position: fixed;
+    left: 14px;
+    bottom: 72px;
+    z-index: 1450;
+    width: min(390px, calc(100vw - 84px));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+    font-family: 'VT323', 'Courier New', monospace;
+    transition: bottom .15s ease;
+}
+.nf-chat.open { bottom: 14px; }
+.nf-chat > * { pointer-events: auto; }
+
+.nf-chat-log {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 200px;
+    overflow-y: auto;
+    padding: 10px 12px;
+    background: rgba(30, 23, 15, .88);
+    border: 3px solid #6b4525;
+    border-radius: 10px;
+    box-shadow: 0 0 0 2px #2a1c10, 0 10px 24px rgba(0, 0, 0, .42), inset 0 0 0 2px rgba(255, 233, 176, .1);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    transform: translateY(8px);
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .45s ease, transform .45s ease, visibility .45s ease;
+    scrollbar-width: thin;
+    scrollbar-color: #8a6a44 transparent;
+}
+.nf-chat-log.show { opacity: 1; transform: none; visibility: visible; pointer-events: auto; }
+.nf-chat-log::-webkit-scrollbar { width: 8px; }
+.nf-chat-log::-webkit-scrollbar-thumb { background: #8a6a44; border-radius: 4px; }
+
+.nf-chat-line {
+    font-size: 20px;
+    line-height: 1.18;
+    color: #fff3da;
+    word-break: break-word;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, .7);
+}
+.nf-chat-name { font-weight: 400; }
+.nf-chat-line .nf-chat-text { color: #fff3da; }
+.nf-chat-line .nf-chat-emoji { font-size: 21px; line-height: 1; vertical-align: -2px; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.nf-chat-line.is-system { color: #f2d48a; font-style: italic; opacity: .9; }
+
+.nf-chat-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(#fff6e2, #f3dfb8);
+    border: 3px solid #6b4525;
+    border-radius: 10px;
+    padding: 4px 6px 4px 6px;
+    box-shadow: 0 0 0 2px #2a1c10, 0 4px 0 #3c2412, 0 10px 22px rgba(0, 0, 0, .35), inset 0 2px 0 rgba(255, 255, 255, .55);
+    margin: 0;
+}
+.nf-chat-box[hidden] { display: none !important; }
+.nf-chat-box input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 4px !important;
+    height: 32px !important;
+    line-height: 32px !important;
+    font-family: 'VT323', 'Courier New', monospace !important;
+    font-size: 22px !important;
+    color: #3b2a18 !important;
+    outline: none;
+}
+.nf-chat-box input[type="text"]::placeholder { color: #9c7f58; font-size: 18px; }
+
+.nf-chat-emote-btn, .nf-chat-send {
+    border: 0;
+    background: #f0dcb4;
+    color: #5a3a22;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 19px;
+    line-height: 32px;
+    padding: 0;
+    flex: 0 0 auto;
+    box-shadow: inset 0 -2px 0 rgba(90, 58, 34, .22);
+    font-family: inherit;
+}
+.nf-chat-emote-btn:hover, .nf-chat-send:hover { background: #ffe9b8; }
+.nf-chat-send { background: linear-gradient(#ffd760, #f2b528); color: #3d2a12; font-size: 15px; line-height: 30px; box-shadow: inset 0 -2px 0 rgba(120, 80, 10, .35); }
+.nf-chat-send:hover { background: linear-gradient(#ffe07a, #f7c03c); }
+
+.nf-chat-emotes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px;
+    background: #f7e7c6;
+    border: 3px solid #6b4525;
+    border-radius: 10px;
+    box-shadow: 0 0 0 2px #2a1c10, 0 4px 0 #3c2412;
+    width: max-content;
+    max-width: 100%;
+}
+.nf-chat-emotes[hidden] { display: none !important; }
+.nf-chat-emotes button {
+    width: 34px;
+    height: 34px;
+    border-radius: 7px;
+    border: 0;
+    background: #fff6e2;
+    font-size: 20px;
+    line-height: 34px;
+    cursor: pointer;
+    padding: 0;
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    box-shadow: inset 0 -2px 0 rgba(90, 58, 34, .16);
+}
+.nf-chat-emotes button:hover { background: #ffe08a; transform: translateY(-1px); }
+
+.nf-chat-fab {
+    position: fixed;
+    left: 14px;
+    bottom: 14px;
+    z-index: 1440;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    border: 3px solid #6b4525;
+    background: linear-gradient(#fff6e2, #f0d9ac);
+    box-shadow: 0 0 0 2px #2a1c10, 0 4px 0 #3c2412, 0 8px 18px rgba(0, 0, 0, .35);
+    font-size: 22px;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    transition: transform .1s ease;
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+.nf-chat-fab:hover { transform: translateY(-1px); }
+.nf-chat-fab:active { transform: translateY(1px); }
+.nf-chat.open ~ .nf-chat-fab { display: none; }
+.nf-chat-fab-dot {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 14px;
+    height: 14px;
+    background: #ff8fa3;
+    border: 2px solid #6b4525;
+    border-radius: 50%;
+}
+
+.nf-emote-bubble {
+    position: fixed;
+    z-index: 2500;
+    background: #fff6e2;
+    border: 3px solid #6b4525;
+    border-radius: 16px;
+    padding: 8px 14px;
+    font-size: 42px;
+    line-height: 1.1;
+    box-shadow: 0 0 0 2px #2a1c10, 0 5px 0 #3c2412, 0 12px 26px rgba(0, 0, 0, .4);
+    animation: nfEmotePop .35s cubic-bezier(.2, 1.4, .4, 1) both;
+    pointer-events: none;
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+.nf-emote-bubble[hidden] { display: none !important; }
+.nf-emote-bubble.at-partner { right: 18px; top: 54px; }
+.nf-emote-bubble.at-me { left: 30px; bottom: 150px; }
+.nf-emote-bubble::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: #fff6e2;
+    border-right: 3px solid #6b4525;
+    border-bottom: 3px solid #6b4525;
+}
+.nf-emote-bubble.at-partner::after { top: -10px; right: 24px; transform: rotate(-135deg); }
+.nf-emote-bubble.at-me::after { bottom: -10px; left: 28px; transform: rotate(45deg); }
+
+@keyframes nfEmotePop {
+    from { opacity: 0; transform: scale(.5) translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 640px) {
+    .nf-chat { left: 10px; width: calc(100vw - 74px); }
+    .nf-chat-log { max-height: 150px; padding: 8px 10px; }
+    .nf-chat-line { font-size: 18px; }
+    .nf-chat-fab { left: 10px; bottom: 10px; width: 44px; height: 44px; }
+    .nf-chat-emotes button { width: 32px; height: 32px; font-size: 18px; }
+}

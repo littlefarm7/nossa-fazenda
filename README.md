@@ -13,6 +13,9 @@
 - 🏡 **Tudo do planner clássico** — construções, aspersores, espantalhos, colmeias, cabanas Junimo, árvores, animais de estimação do pomar, cultivos de todas as estações, pisos, cercas, decoração, camadas de restrição, contagem de objetos e destaque de alcance.
 - 💌 **Plano compartilhado ao vivo** — toque em **Compartilhar** e crie um link mágico (com QR Code e botão pro WhatsApp). Quem abrir o link entra na mesma fazenda e edita junto, em tempo real.
 - 💛 **Nosso cantinho** — nomes do casal, metas do jogo (checklist) e recadinhos, tudo salvo e sincronizado junto com o plano.
+- 💬 **Chat estilo Stardew Valley** — aperte `T` (ou `Enter`) para abrir, `Enter` envia e `Esc` fecha. Fonte pixelada VT323, caixa de pergaminho com moldura de madeira, histórico escuro com nomes coloridos, mensagens antigas que aparecem e somem sozinhas (como no jogo), `PageUp`/`PageDown` para rolar, `/emote coração` (e mais 15 emoticons: feliz, riso, triste, raiva, surpresa, beijo, oi, girassol…), `/ajuda`, `/limpar`, botão `☺` com painel de emotes, balões de emote, somzinho de mensagem nova e botão 💬 para abrir no celular. O histórico fica salvo junto com o plano (últimas 60 mensagens) e aparece para quem entrar depois.
+- 🏡 **Construções completas** — todos os sprites de construções foram corrigidos: celeiro, galinheiro, silo, moinho, estábulo, lago de peixes, obeliscos, cabanas, caixa de envio, junimo hut e outros agora aparecem inteiros (com telhado e torre), com ordenação de profundidade correta.
+- 🆕 **Novas construções** — Galinheiro grande, Galinheiro de luxo, Celeiro de luxo, Barracão grande, Comedouro de pets, Comedouro de feno, Comedouro de pedra, Cabana da praia, Cabana do vizinho, Cabana rústica e Trailer.
 - 🌷 **Coração de flores** — um botão que carimba um coração de flores no mapa.
 - 👋 **Oi e beijinho** — quando o amor está online, aparece um botãozinho pra mandar um oi (ou um beijinho) que chega na hora com direito a chuva de corações.
 - ↩️ **Desfazer e refazer** (Ctrl+Z / Ctrl+Y), salvamento automático no aparelho e backup em `.json`.
@@ -54,7 +57,7 @@ js/sync.js            sincronização em tempo real (MQTT + protocolo de merge)
 js/app.js             aplicativo: UI, undo/redo, metas, coração, exportação, splash
 vendor/               jQuery, Snap.svg, Foundation 5.5.3, Font Awesome 4.7, MQTT.js, qrcode-generator
 img/                  sprites e mapas
-fonts/                fontes do Font Awesome
+fonts/                fontes do Font Awesome + VT323 (fonte pixelada do chat, OFL)
 ```
 
 Rodar localmente:
@@ -68,7 +71,7 @@ python3 -m http.server 8080
 
 Este projeto é uma versão carinhosa e adaptada do **[Stardew Planner v2](https://github.com/hpeinar/stardewplanner)** de **Henrik Peinar** (`hpeinar`), publicado sob a **Licença Apache 2.0** (veja `LICENSE.md` e `NOTICE.md`). O planejador original e seus contribuidores merecem todo o crédito pela base: mapas, sprites, layouts e a engine do tabuleiro.
 
-Obrigado também a `/u/zaxcz` (imagens dos mapas), `/u/Jurk0wski` (tamanhos das construções), `/u/ThisIsMyName777`, **ClairelyClaire** (cultivos), **R3ality**, **upload.farm**, **Pathoschild/SMAPI** e toda a comunidade do Stardew Valley.
+Obrigado também a `/u/zaxcz` (imagens dos mapas), `/u/Jurk0wski` (tamanhos das construções), `/u/ThisIsMyName777`, **ClairelyClaire** (cultivos), **R3ality**, **upload.farm**, **Pathoschild/SMAPI** e toda a comunidade do Stardew Valley. Os sprites completos das construções (e as construções extras: celeiros/galinheiros grandes e de luxo, barracão grande, comedouros de pets e cabanas extras) foram aproveitados do **[stardewplanner.com](https://stardewplanner.com/)**, que também serviu de inspiração para o conjunto de funcionalidades.
 
 **Stardew Valley** é criação de **ConcernedApe** (concernedape.com). Este é um projeto de fã, sem fins comerciais, sem anúncios e sem vínculo oficial — feito por amor à Momolada <3. 💛
 

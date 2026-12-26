@@ -74,6 +74,17 @@
                                     <li class="tools building" data-id="plank-cabin"><div class="link"><i class="sprite-icon plank-cabin"></i> Cabana de tábuas</div></li>
                                     <li class="tools building" data-id="log-cabin"><div class="link"><i class="sprite-icon log-cabin"></i> Cabana de troncos</div></li>
                                     <li class="tools building" data-id="shipping-bin"><div class="link"><i class="sprite-icon shipping-bin"></i> Caixa de envio</div></li>
+                                    <li class="tools building" data-id="big-coop"><div class="link"><i class="sprite-icon big-coop"></i> Galinheiro grande</div></li>
+                                    <li class="tools building" data-id="deluxe-coop"><div class="link"><i class="sprite-icon deluxe-coop"></i> Galinheiro de luxo</div></li>
+                                    <li class="tools building" data-id="deluxe-barn"><div class="link"><i class="sprite-icon deluxe-barn"></i> Celeiro de luxo</div></li>
+                                    <li class="tools building" data-id="big-shed"><div class="link"><i class="sprite-icon big-shed"></i> Barracão grande</div></li>
+                                    <li class="tools building" data-id="pet-bowl"><div class="link"><i class="sprite-icon pet-bowl"></i> Comedouro de pets</div></li>
+                                    <li class="tools building" data-id="hay-pet-bowl"><div class="link"><i class="sprite-icon hay-pet-bowl"></i> Comedouro de feno</div></li>
+                                    <li class="tools building" data-id="stone-pet-bowl"><div class="link"><i class="sprite-icon stone-pet-bowl"></i> Comedouro de pedra</div></li>
+                                    <li class="tools building" data-id="beach-cabin"><div class="link"><i class="sprite-icon beach-cabin"></i> Cabana da praia</div></li>
+                                    <li class="tools building" data-id="neighbor-cabin"><div class="link"><i class="sprite-icon neighbor-cabin"></i> Cabana do vizinho</div></li>
+                                    <li class="tools building" data-id="rustic-cabin"><div class="link"><i class="sprite-icon rustic-cabin"></i> Cabana rústica</div></li>
+                                    <li class="tools building" data-id="trailer-cabin"><div class="link"><i class="sprite-icon trailer-cabin"></i> Trailer</div></li>
                                 </ul>
                             </li>
                             <li class="divider"></li>
@@ -432,6 +443,7 @@
                     <ul>
                         <li><b>Para a Momolada &lt;3:</b> feito com muito amor para <b>Myrella</b>. Toda vez que o app abre, uma declaração de amor aparece só pra ela. 🌻</li>
                         <li><b>Compartilhar 💌:</b> crie um link e mande pro amor. Quem abrir entra na mesma fazenda e edita junto, em tempo real.</li>
+                        <li><b>Chat 💬:</b> aperte <span class="key">T</span> (ou <span class="key">Enter</span>) para conversar, <span class="key">Enter</span> envia e <span class="key">Esc</span> fecha. Digite <code>/emote coração</code> para mandar um emoticon e <span class="key">PageUp</span>/<span class="key">PageDown</span> para rolar o histórico.</li>
                         <li><b>Nosso cantinho 💛:</b> guardem os nomes de vocês, as metas do jogo e recadinhos. Tudo fica salvo com o plano.</li>
                         <li><b>Coração de flores 🌷:</b> no cantinho tem um botão que carimba um coração de flores no mapa.</li>
                         <li><b>Backup:</b> no menu de download você salva o mapa como imagem (PNG) ou baixa um backup do plano.</li>
@@ -552,6 +564,20 @@
     </aside>
 
     <div class="nf-drawer-backdrop" id="nf-drawer-backdrop" hidden></div>
+
+    <!-- 💬 Chat estilo Stardew Valley (T abre · Enter envia · Esc fecha) -->
+    <div class="nf-chat" id="nf-chat">
+        <div class="nf-chat-log" id="nf-chat-log" aria-live="polite"></div>
+        <form class="nf-chat-box" id="nf-chat-form" autocomplete="off" hidden>
+            <button type="button" class="nf-chat-emote-btn" id="nf-chat-emote-btn" title="Emotes (/emote coração)" aria-label="Emotes">☺</button>
+            <input type="text" id="nf-chat-input" maxlength="240" placeholder="Digite uma mensagem..." aria-label="Mensagem do chat" autocomplete="off">
+            <button type="submit" class="nf-chat-send" title="Enviar (Enter)" aria-label="Enviar">➤</button>
+        </form>
+        <div class="nf-chat-emotes" id="nf-chat-emotes" hidden></div>
+    </div>
+    <button type="button" class="nf-chat-fab" id="nf-chat-fab" title="Conversar (T)" aria-label="Abrir chat">💬<span class="nf-chat-fab-dot" id="nf-chat-fab-dot" hidden></span></button>
+    <div class="nf-emote-bubble" id="nf-emote-bubble" hidden></div>
+
     <div class="nf-toasts" id="nf-toasts" aria-live="polite"></div>
     <div class="nf-heartburst" id="nf-heartburst" aria-hidden="true"></div>
 

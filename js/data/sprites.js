@@ -670,6 +670,75 @@ var data = {
     }
 };
 
+
+/*
+ * Nossa Fazenda — construções com o sprite COMPLETO.
+ * Os arquivos originais do planner v2 eram recortes (ex.: celeiro 112x64 sem o telhado).
+ * Aqui trocamos pelos sprites inteiros do jogo (fonte: stardewplanner.com) mantendo a
+ * "pegada" (footprint) original para colisão/posicionamento; o desenho é ancorado
+ * com deslocamento (artDx/artDy) para o sprite crescer para cima, como no jogo.
+ */
+(function (b) {
+    var full = {
+        'well': ['well.png', 48, 80],
+        'silo': ['silo.png', 48, 128],
+        'barn': ['barn.png', 112, 112],
+        'big-barn': ['big_barn.png', 112, 112],
+        'coop': ['coop.png', 96, 112],
+        'stable': ['stable.png', 64, 96],
+        'fish-pond': ['fish_pond.png', 80, 112],
+        'earth-obelisk': ['earth_obelisk.png', 48, 128],
+        'water-obelisk': ['water_obelisk.png', 48, 128],
+        'desert-obelisk': ['desert_obelisk.png', 48, 128],
+        'island-obelisk': ['island_obelisk.png', 48, 128],
+        'gold-clock': ['gold_clock.png', 48, 80],
+        'mill': ['mill.png', 64, 128],
+        'junimo-hut': ['junimo_hut-spring.png', 48, 64],
+        'shed': ['shed.png', 112, 128],
+        'stone-cabin': ['stone_cabin.png', 80, 112],
+        'plank-cabin': ['plank_cabin.png', 80, 112],
+        'log-cabin': ['log_cabin.png', 80, 112],
+        'shipping-bin': ['shipping_bin.png', 32, 32]
+    };
+    Object.keys(full).forEach(function (id) {
+        var entry = b[id];
+        if (!entry) { return; }
+        var f = full[id];
+        entry.sprite = 'img/tiles/full/' + f[0];
+        entry.artW = f[1];
+        entry.artH = f[2];
+        entry.artDx = Math.round((entry.width - f[1]) / 2);
+        entry.artDy = entry.height - f[2];
+    });
+
+    var extra = {
+        'big-coop': { file: 'big_coop.png', artW: 96, artH: 112, width: 96, height: 48 },
+        'deluxe-coop': { file: 'deluxe_coop.png', artW: 96, artH: 112, width: 96, height: 48 },
+        'deluxe-barn': { file: 'deluxe_barn.png', artW: 112, artH: 112, width: 112, height: 64 },
+        'big-shed': { file: 'big_shed.png', artW: 112, artH: 128, width: 112, height: 48 },
+        'beach-cabin': { file: 'beach_cabin.png', artW: 80, artH: 112, width: 80, height: 48 },
+        'neighbor-cabin': { file: 'neighbor_cabin.png', artW: 80, artH: 112, width: 80, height: 48 },
+        'rustic-cabin': { file: 'rustic_cabin.png', artW: 80, artH: 112, width: 80, height: 48 },
+        'trailer-cabin': { file: 'trailer_cabin.png', artW: 80, artH: 112, width: 80, height: 48 },
+        'pet-bowl': { file: 'pet_bowl-spring.png', artW: 32, artH: 32, width: 32, height: 16 },
+        'hay-pet-bowl': { file: 'hay_pet_bowl-spring.png', artW: 32, artH: 32, width: 32, height: 16 },
+        'stone-pet-bowl': { file: 'stone_pet_bowl-spring.png', artW: 32, artH: 32, width: 32, height: 16 }
+    };
+    Object.keys(extra).forEach(function (id) {
+        var e = extra[id];
+        b[id] = {
+            sprite: 'img/tiles/full/' + e.file,
+            width: e.width,
+            height: e.height,
+            artW: e.artW,
+            artH: e.artH,
+            artDx: Math.round((e.width - e.artW) / 2),
+            artDy: e.height - e.artH
+        };
+        // os comedouros ficam na camada "acessível" (dá pra andar por cima? não: são objetos de chão)
+    });
+})(data.buildings);
+
 // nodeJS would also like to use this file
 if (typeof module !== 'undefined') {
     module.exports = data;

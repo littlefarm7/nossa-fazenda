@@ -33,6 +33,20 @@ Modifications made in this version (2026)
     (js/sync.js).
   - Undo/redo history, automatic local saving, room cache, JSON backup export/import.
   - Flower-heart stamp tool.
+  - Stardew-Valley-style chat (T/Enter to open, Enter to send, Esc to close,
+    /emote, /ajuda, /limpar, emote picker, emote bubbles, pixel font VT323,
+    fading history, scroll with PageUp/PageDown, unread dot, chat history
+    persisted in the shared LWW state — last 60 messages).
+  - Complete building sprites: the cropped v2 building images were replaced by
+    full sprites from stardewplanner.com (barn, coop, silo, mill, stable, fish
+    pond, obelisks, cabins, shipping bin, junimo hut, shed, well...). Building
+    drawing now supports an art offset relative to its footprint, and buildings
+    are depth-sorted by footprint base. Added new buildings: big/deluxe coop,
+    deluxe barn, big shed, pet bowls (3), beach/neighbor/rustic cabins, trailer.
+  - LWW per-item state with stamps and tombstones (comutative merge) replacing
+    the first three-way merge; offline edits and concurrent edits now converge
+    without losing items.
+  - Optional MIT-licensed VT323 pixel font (fonts/vt323-latin.woff2, OFL).
   - PNG map export kept client-side; server-side render (upload.farm), save-file
     import, ads, analytics and external CDNs were removed.
   - Engine fixes: stable building IDs, preserved restrictions, stale async
