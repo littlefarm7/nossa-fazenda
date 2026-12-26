@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#2f4f2a"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="#f7c948" stroke-width="3"/>
+  <g transform="translate(32 30)">
+    <g fill="#ffd23f" stroke="#b9821a" stroke-width="1.5">
+      <ellipse rx="6" ry="11" transform="rotate(0) translate(0 -14)"/>
+      <ellipse rx="6" ry="11" transform="rotate(45) translate(0 -14)"/>
+      <ellipse rx="6" ry="11" transform="rotate(90) translate(0 -14)"/>
+      <ellipse rx="6" ry="11" transform="rotate(135) translate(0 -14)"/>
+      <ellipse rx="6" ry="11" transform="rotate(180) translate(0 -14)"/>
+      <ellipse rx="6" ry="11" transform="rotate(225) translate(0 -14)"/>
+      <ellipse rx="6" ry="11" transform="rotate(270) translate(0 -14)"/>
+      <ellipse rx="6" ry="11" transform="rotate(315) translate(0 -14)"/>
+    </g>
+    <circle r="9" fill="#7a4a1e" stroke="#4a2a0e" stroke-width="2"/>
+    <circle cx="-3" cy="-2" r="1.6" fill="#4a2a0e"/><circle cx="3" cy="-2" r="1.6" fill="#4a2a0e"/><circle cx="0" cy="3" r="1.6" fill="#4a2a0e"/>
+  </g>
+  <path d="M50 40c-2.4-2.6-6.4-1.4-6.4 2 0 2.8 3.6 5 6.4 7 2.8-2 6.4-4.2 6.4-7 0-3.4-4-4.6-6.4-2z" fill="#ff8fa3" stroke="#a83b56" stroke-width="1.4" transform="translate(-2 -27) scale(.8)"/>
+</svg>

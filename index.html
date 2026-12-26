@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Nossa Fazenda 💛 — Planejador de Stardew Valley</title>
+    <meta name="description" content="Um planejador de fazenda do Stardew Valley feito com carinho para a gente planejar nossa fazenda juntos, em tempo real.">
+    <meta name="theme-color" content="#2c2417">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="alternate icon" href="favicon.ico">
+
+    <meta property="og:title" content="Nossa Fazenda 💛 — Planejador de Stardew Valley">
+    <meta property="og:description" content="Bora planejar nossa fazenda no Stardew Valley? Editem o mesmo mapa juntos, em tempo real. 🌻">
+    <meta property="og:type" content="website">
+
+    <link rel="stylesheet" href="vendor/foundation.min.css">
+    <link rel="stylesheet" href="vendor/font-awesome.min.css">
+    <link rel="stylesheet" href="css/style.css?v=20261225">
+    <link rel="stylesheet" href="css/nossa.css?v=20261225">
+</head>
+<body class="nf-body saveImportDrop">
+
+    <!-- 💛 Declaração de amor — aparece toda vez que o app inicia 💛 -->
+    <div class="nf-love-splash" id="nf-love-splash" role="dialog" aria-modal="true" aria-label="Uma declaração de amor para Myrella">
+        <span class="nf-love-petal p1" aria-hidden="true">🌻</span>
+        <span class="nf-love-petal p2" aria-hidden="true">💛</span>
+        <span class="nf-love-petal p3" aria-hidden="true">💕</span>
+        <span class="nf-love-petal p4" aria-hidden="true">🌻</span>
+        <span class="nf-love-petal p5" aria-hidden="true">✨</span>
+        <span class="nf-love-petal p6" aria-hidden="true">💛</span>
+        <div class="nf-love-inner">
+            <div class="nf-love-kicker">✨ uma mensagem do seu amor antes de começar ✨</div>
+            <div class="nf-love-flowers" aria-hidden="true"><span>🌻</span><span>💛</span><span>🌻</span></div>
+            <h1 class="nf-love-for">Para a minha <span>Momolada &lt;3</span></h1>
+            <h2 class="nf-love-name">Myrella</h2>
+            <p class="nf-love-text" id="nf-love-text"></p>
+            <button type="button" class="nf-btn nf-btn-primary nf-love-btn" id="nf-love-enter">Entrar no nosso cantinho 💛</button>
+            <div class="nf-love-sign">com todo o amor do seu namorado · feito só pra você 🌻</div>
+        </div>
+    </div>
+
+    <div class="off-canvas-wrap move-right" data-offcanvas>
+        <div class="inner-wrap">
+
+            <!-- top bar -->
+            <div class="fixed nf-topbar-wrap">
+                <nav class="top-bar nf-topbar" data-topbar role="navigation">
+                    <ul class="title-area">
+                        <li class="name">
+                            <h1><a href="./" id="nf-brand" title="Nossa Fazenda — planejador do casal"><span class="nf-brand-emoji">🌻</span> Nossa Fazenda <small class="nf-brand-sub">planejador do casal 💛</small></a></h1>
+                        </li>
+                        <li class="toggle-topbar menu-icon"><a href="#"><span>Menu</span></a></li>
+                    </ul>
+
+                    <section class="top-bar-section">
+                        <!-- tool menus (Stardew Planner v2, Henrik Peinar, Apache-2.0 — traduzidos e adaptados) -->
+<ul class="left">
+                            <li class="divider"></li>
+                            <li class="has-dropdown">
+                                <a href="#" class="show-for-xlarge-up" title="Construções">Construções</a>
+                                <a href="#" class="hide-for-xlarge-up" title="Construções">C</a>
+                                <ul class="dropdown">
+                                    <li class="tools building" data-id="silo"><div class="link"><i class="sprite-icon silo"></i> Silo</div></li>
+                                    <li class="tools building" data-id="well"><div class="link"><i class="sprite-icon well"></i> Poço</div></li>
+                                    <li class="tools building" data-id="coop" title="Todos os galinheiros (comum, grande e de luxo) têm o mesmo tamanho"><div class="link"><i class="sprite-icon coop"></i> Galinheiro</div></li>
+                                    <li class="tools building" data-id="barn" title="Todos os celeiros (comum, grande e de luxo) têm o mesmo tamanho"><div class="link"><i class="sprite-icon barn"></i> Celeiro</div></li>
+                                    <li class="tools building" data-id="stable"><div class="link"><i class="sprite-icon stable"></i> Estábulo</div></li>
+                                    <li class="tools building" data-id="fish-pond"><div class="link"><i class="sprite-icon fish-pond"></i> Lago de peixes</div></li>
+                                    <li class="tools building" data-id="slime-hutch"><div class="link"><i class="sprite-icon slime-hutch"></i> Criatório de slimes</div></li>
+                                    <li class="tools building" data-id="mill"><div class="link"><i class="sprite-icon mill"></i> Moinho</div></li>
+                                    <li class="tools building" data-id="junimo-hut"><div class="link"><i class="sprite-icon junimo-hut"></i> Cabana Junimo</div></li>
+                                    <li class="tools building" data-id="shed"><div class="link"><i class="sprite-icon shed"></i> Barracão</div></li>
+                                    <li class="tools building" data-id="stone-cabin"><div class="link"><i class="sprite-icon stone-cabin"></i> Cabana de pedra</div></li>
+                                    <li class="tools building" data-id="plank-cabin"><div class="link"><i class="sprite-icon plank-cabin"></i> Cabana de tábuas</div></li>
+                                    <li class="tools building" data-id="log-cabin"><div class="link"><i class="sprite-icon log-cabin"></i> Cabana de troncos</div></li>
+                                    <li class="tools building" data-id="shipping-bin"><div class="link"><i class="sprite-icon shipping-bin"></i> Caixa de envio</div></li>
+                                </ul>
+                            </li>
+                            <li class="divider"></li>
+
+                            <li class="has-dropdown">
+                                <a href="#" class="show-for-xlarge-up" title="Equipamentos">Equipamentos</a>
+                                <a href="#" class="hide-for-xlarge-up" title="Equipamentos">E</a>
+                                <ul class="dropdown">
+                                    <li class="tools brush parent" data-type="machines"><div class="link"><i class="sprite-icon"></i> Máquinas</div></li>
+                                    <ul class="submenu">
+                                        <li class="tools building" data-restriction="accessible" data-id="furnace"><div class="link"><i class="sprite-icon furnace"></i> Fornalha</div></li>
+                                        <li class="tools building" data-restriction="accessible" data-id="mini-jukebox"><div class="link"><i class="sprite-icon mini-jukebox"></i> Mini jukebox</div></li>
+                                        <li class="tools building" data-restriction="accessible" data-id="charcoal"><div class="link"><i class="sprite-icon charcoal-klin"></i> Carvoeira</div></li>
+                                        <li class="tools building" data-restriction="accessible" data-id="seed-maker"><div class="link"><i class="sprite-icon seed-maker"></i> Máquina de sementes</div></li>
+                                        <li class="tools building" data-restriction="accessible" data-id="gold-clock"><div class="link"><i class="sprite-icon gold-clock"></i> Relógio de ouro</div></li>
+                                        <li class="tools building" data-restriction="accessible" data-id="crystal"><div class="link"><i class="sprite-icon crystal"></i> Cristalário</div></li>
+                                        <li class="tools building" data-restriction="accessible" data-id="egg-press"><div class="link"><i class="sprite-icon slime-egg"></i> Prensa de ovos de slime</div></li>
+                                        <li class="tools building" data-restriction="accessible" data-id="recycling-machine"><div class="link"><i class="sprite-icon recycling-machine"></i> Máquina de reciclagem</div></li>
+                                        <li class="tools building" data-restriction="accessible" data-id="slime-incubator"><div class="link"><i class="sprite-icon slime-incubator"></i> Incubadora de slimes</div></li>
+                                        <li class="tools building" data-restriction="accessible" data-id="worm-bin"><div class="link"><i class="sprite-icon worm-bin"></i> Minhocário</div></li>
+                                        <li class="tools building" data-restriction="accessible" data-id="wood-chipper"><div class="link"><i class="sprite-icon wood-chipper"></i> Triturador de madeira</div></li>
+                                        <li class="tools building" data-restriction="accessible" data-id="workbench"><div class="link"><i class="sprite-icon workbench"></i> Bancada de trabalho</div></li>
+                                        <li class="tools building" data-restriction="accessible" data-id="auto-petter"><div class="link"><i class="sprite-icon auto-petter"></i> Acariciador automático</div></li>
+                                        <li class="tools building" data-restriction="accessible" data-id="bone-mill"><div class="link"><i class="sprite-icon bone-mill"></i> Moinho de ossos</div></li>
+                                        <li class="tools building" data-restriction="accessible" data-id="farm-computer"><div class="link"><i class="sprite-icon farm-computer"></i> Computador da fazenda</div></li>
+                                        <li class="tools building" data-restriction="accessible" data-id="geode-crusher"><div class="link"><i class="sprite-icon geode-crusher"></i> Triturador de geodos</div></li>
+                                        <li class="tools building" data-restriction="accessible" data-id="heavy-tapper"><div class="link"><i class="sprite-icon heavy-tapper"></i> Sangrador pesado</div></li>
+                                        <li class="tools building" data-restriction="accessible" data-id="hopper"><div class="link"><i class="sprite-icon hopper"></i> Funil</div></li>
+                                        <li class="tools building" data-restriction="accessible" data-id="solar-panel"><div class="link"><i class="sprite-icon solar-panel"></i> Painel solar</div></li>
+                                    </ul>
+                                    <li class="tools building" data-restriction="accessible" data-id="sprinkler"><div class="link"><i class="sprite-icon sprinkler"></i> Aspersor</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="q-sprinkler"><div class="link"><i class="sprite-icon q-sprinkler"></i> Aspersor Q</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="irid-sprinkler"><div class="link"><i class="sprite-icon irid-sprinkler"></i> Aspersor de irídio</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="pressured-sprinkler"><div class="link"><i class="sprite-icon pressured-sprinkler"></i> Aspersor pressurizado</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="q-pressured-sprinkler"><div class="link"><i class="sprite-icon q-pressured-sprinkler"></i> Aspersor Q pressurizado</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="irid-pressured-sprinkler"><div class="link"><i class="sprite-icon irid-pressured-sprinkler"></i> Aspersor de irídio pressurizado</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="scarecrow"><div class="link"><i class="sprite-icon scarecrow"></i> Espantalho</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="deluxe-scarecrow"><div class="link"><i class="sprite-icon deluxe-scarecrow"></i> Espantalho de luxo</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="chest"><div class="link"><i class="sprite-icon chest"></i> Baú</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="stone-chest"><div class="link"><i class="sprite-icon stone-chest"></i> Baú de pedra</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="mini-shipping-bin"><div class="link"><i class="sprite-icon mini-shipping-bin"></i> Mini caixa de envio</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="wood-sign"><div class="link"><i class="sprite-icon wood-sign"></i> Placa de madeira</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="stone-sign"><div class="link"><i class="sprite-icon stone-sign"></i> Placa de pedra</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="dark-sign"><div class="link"><i class="sprite-icon dark-sign"></i> Placa escura</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="lighting-rod"><div class="link"><i class="sprite-icon lighting-rod"></i> Para-raios</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="mini-obelisk"><div class="link"><i class="sprite-icon mini-obelisk"></i> Mini obelisco</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="water-obelisk"><div class="link"><i class="sprite-icon water-obelisk"></i> Obelisco da água</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="earth-obelisk"><div class="link"><i class="sprite-icon earth-obelisk"></i> Obelisco da terra</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="desert-obelisk"><div class="link"><i class="sprite-icon desert-obelisk"></i> Obelisco do deserto</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="island-obelisk"><div class="link"><i class="sprite-icon island-obelisk"></i> Obelisco da ilha</div></li>
+                                </ul>
+                            </li>
+                            <li class="divider"></li>
+
+                            <li class="has-dropdown">
+                                <a href="#" class="show-for-xlarge-up" title="Artesanato">Artesanato</a>
+                                <a href="#" class="hide-for-xlarge-up" title="Artesanato">A</a>
+                                <ul class="dropdown">
+                                    <li class="tools building" data-restriction="accessible" data-id="apricot"><div class="link"><i class="sprite-icon apricot-tree"></i> Damasqueiro</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="cherry-tree"><div class="link"><i class="sprite-icon cherry-tree"></i> Cerejeira</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="orange-tree"><div class="link"><i class="sprite-icon orange-tree"></i> Laranjeira</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="peach"><div class="link"><i class="sprite-icon peach-tree"></i> Pessegueiro</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="apple"><div class="link"><i class="sprite-icon apple-tree"></i> Macieira</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="oak-tree"><div class="link"><i class="sprite-icon oak-tree"></i> Carvalho</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="pine-tree"><div class="link"><i class="sprite-icon pine-tree"></i> Pinheiro</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="maple-tree"><div class="link"><i class="sprite-icon maple-tree"></i> Bordo</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="banana-tree"><div class="link"><i class="sprite-icon banana-tree"></i> Bananeira</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="mahogany-tree"><div class="link"><i class="sprite-icon mahogany-tree"></i> Mogno</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="mango-tree"><div class="link"><i class="sprite-icon mango-tree"></i> Mangueira</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="mushroom-tree"><div class="link"><i class="sprite-icon mushroom-tree"></i> Árvore-cogumelo</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="pomegranate"><div class="link"><i class="sprite-icon pomegranate"></i> Romãzeira</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="bee-hive"><div class="link"><i class="sprite-icon bee-hive"></i> Colmeia</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="mayo"><div class="link"><i class="sprite-icon mayo-machine"></i> Máquina de maionese</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="cheese-press"><div class="link"><i class="sprite-icon cheese-press"></i> Prensa de queijo</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="keg"><div class="link"><i class="sprite-icon keg"></i> Barril</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="loom"><div class="link"><i class="sprite-icon loom"></i> Tear</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="oil-maker"><div class="link"><i class="sprite-icon oil-maker"></i> Fabricante de óleo</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="preserves"><div class="link"><i class="sprite-icon preserves-jar"></i> Jarra de conservas</div></li>
+                                </ul>
+                            </li>
+                            <li class="divider"></li>
+
+                            <li class="has-dropdown">
+                                <a href="#" class="show-for-xlarge-up" title="Terreno">Terreno</a>
+                                <a href="#" class="hide-for-xlarge-up" title="Terreno">T</a>
+                                <ul class="dropdown">
+                                    <li class="tools brush" data-type="grass"><div class="link"><i class="sprite-icon grass"></i> Grama</div></li>
+                                    <li class="tools brush" data-type="farmland"><div class="link"><i class="sprite-icon crops"></i> Terra arada</div></li>
+									<li class="tools brush parent" data-type="spring"><div class="link"><i class="sprite-icon"></i> Cultivos da primavera</div></li>
+									<ul class="submenu">
+										<li class="tools brush" data-type="blue-jazz"><div class="link"><i class="sprite-icon blue-jazz"></i> Jazz azul</div></li>
+										<li class="tools brush" data-type="cauliflower"><div class="link"><i class="sprite-icon cauliflower"></i> Couve-flor</div></li>
+										<li class="tools brush" data-type="coffee-bean"><div class="link"><i class="sprite-icon coffee-bean"></i> Café</div></li>
+										<li class="tools brush" data-type="tea"><div class="link"><i class="sprite-icon tea"></i> Chá</div></li>
+										<li class="tools building" data-id="giant-cauliflower"><div class="link"><i class="sprite-icon giant-cauliflower"></i> Couve-flor gigante</div></li>
+										<li class="tools brush" data-type="garlic"><div class="link"><i class="sprite-icon garlic"></i> Alho</div></li>
+										<li class="tools brush" data-type="green-bean"><div class="link"><i class="sprite-icon green-bean"></i> Vagem</div></li>
+										<li class="tools brush" data-type="kale"><div class="link"><i class="sprite-icon kale"></i> Couve</div></li>
+										<li class="tools brush" data-type="parsnip"><div class="link"><i class="sprite-icon parsnip"></i> Chirívia</div></li>
+										<li class="tools brush" data-type="potato"><div class="link"><i class="sprite-icon potato"></i> Batata</div></li>
+										<li class="tools brush" data-type="rhubarb"><div class="link"><i class="sprite-icon rhubarb"></i> Ruibarbo</div></li>
+										<li class="tools brush" data-type="rice"><div class="link"><i class="sprite-icon rice"></i> Muda de arroz</div></li>
+										<li class="tools brush" data-type="strawberry"><div class="link"><i class="sprite-icon strawberry"></i> Morango</div></li>
+										<li class="tools brush" data-type="tulip"><div class="link"><i class="sprite-icon tulip"></i> Tulipa</div></li>
+									</ul>
+									<li class="tools brush parent" data-type="summer"><div class="link"><i class="sprite-icon"></i> Cultivos do verão</div></li>
+									<ul class="submenu">
+										<li class="tools brush" data-type="blueberry"><div class="link"><i class="sprite-icon blueberry"></i> Mirtilo</div></li>
+										<li class="tools brush" data-type="corn"><div class="link"><i class="sprite-icon corn"></i> Milho</div></li>
+										<li class="tools brush" data-type="hops"><div class="link"><i class="sprite-icon hops"></i> Lúpulo</div></li>
+										<li class="tools brush" data-type="hot-pepper"><div class="link"><i class="sprite-icon hot-pepper"></i> Pimenta malagueta</div></li>
+										<li class="tools brush" data-type="melon"><div class="link"><i class="sprite-icon melon"></i> Melão</div></li>
+										<li class="tools building" data-id="giant-melon"><div class="link"><i class="sprite-icon giant-melon"></i> Melão gigante</div></li>
+										<li class="tools brush" data-type="poppy"><div class="link"><i class="sprite-icon poppy"></i> Papoula</div></li>
+										<li class="tools brush" data-type="radish"><div class="link"><i class="sprite-icon radish"></i> Rabanete</div></li>
+										<li class="tools brush" data-type="red-cabbage"><div class="link"><i class="sprite-icon red-cabbage"></i> Repolho roxo</div></li>
+										<li class="tools brush" data-type="starfruit"><div class="link"><i class="sprite-icon starfruit"></i> Fruta-estrela</div></li>
+										<li class="tools brush" data-type="summer-spangle"><div class="link"><i class="sprite-icon summer-spangle"></i> Spangle de verão</div></li>
+										<li class="tools brush" data-type="tomato"><div class="link"><i class="sprite-icon tomato"></i> Tomate</div></li>
+										<li class="tools brush" data-type="wheat"><div class="link"><i class="sprite-icon wheat"></i> Trigo</div></li>
+									</ul>
+									<li class="tools brush parent" data-type="fall"><div class="link"><i class="sprite-icon"></i> Cultivos do outono</div></li>
+									<ul class="submenu">
+										<li class="tools brush" data-type="amaranth"><div class="link"><i class="sprite-icon amaranth"></i> Amaranto</div></li>
+										<li class="tools brush" data-type="ancient-fruit"><div class="link"><i class="sprite-icon ancient-fruit"></i> Fruta antiga</div></li>
+										<li class="tools brush" data-type="artichoke"><div class="link"><i class="sprite-icon artichoke"></i> Alcachofra</div></li>
+										<li class="tools brush" data-type="beet"><div class="link"><i class="sprite-icon beet"></i> Beterraba</div></li>
+										<li class="tools brush" data-type="bok-choy"><div class="link"><i class="sprite-icon bok-choy"></i> Acelga</div></li>
+										<li class="tools brush" data-type="corn"><div class="link"><i class="sprite-icon corn"></i> Milho</div></li>
+										<li class="tools brush" data-type="cranberry"><div class="link"><i class="sprite-icon cranberry"></i> Oxicoco</div></li>
+										<li class="tools brush" data-type="eggplant"><div class="link"><i class="sprite-icon eggplant"></i> Berinjela</div></li>
+										<li class="tools brush" data-type="fairy-rose"><div class="link"><i class="sprite-icon fairy-rose"></i> Rosa-das-fadas</div></li>
+										<li class="tools brush" data-type="grape"><div class="link"><i class="sprite-icon grape"></i> Uva</div></li>
+										<li class="tools brush" data-type="sweet-gem-berry"><div class="link"><i class="sprite-icon sweet-gem-berry"></i> Baga joia-doce</div></li>
+										<li class="tools brush" data-type="pumpkin"><div class="link"><i class="sprite-icon pumpkin"></i> Abóbora</div></li>
+										<li class="tools building" data-id="giant-pumpkin"><div class="link"><i class="sprite-icon giant-pumpkin"></i> Abóbora gigante</div></li>
+										<li class="tools brush" data-type="sunflower"><div class="link"><i class="sprite-icon sunflower"></i> Girassol</div></li>
+										<li class="tools brush" data-type="yam"><div class="link"><i class="sprite-icon yam"></i> Inhame</div></li>
+									</ul>
+                                    <li class="tools brush" data-type="trellis"><div class="link"><i class="sprite-icon trellis"></i> Treliça</div></li>
+                                    <li class="tools brush" data-type="tulips"><div class="link"><i class="sprite-icon flowers"></i> Flores</div></li>
+                                    <li class="tools brush" data-type="tree"><div class="link"><i class="sprite-icon tree"></i> Muda de árvore</div></li>
+                                    <li class="tools brush" data-restriction="accessible" data-type="fence"><div class="link"><i class="sprite-icon fence"></i> Cerca de madeira</div></li>
+                                    <li class="tools brush" data-restriction="accessible" data-type="stone-fence"><div class="link"><i class="sprite-icon stone-fence"></i> Cerca de pedra</div></li>
+                                    <li class="tools brush" data-restriction="accessible" data-type="iron-fence"><div class="link"><i class="sprite-icon iron-fence"></i> Cerca de ferro</div></li>
+                                    <li class="tools brush" data-restriction="accessible" data-type="hardwood-fence"><div class="link"><i class="sprite-icon hardwood-fence"></i> Cerca de madeira de lei</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="gate"><div class="link"><i class="sprite-icon gate"></i> Portão</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="torch"><div class="link"><i class="sprite-icon torch"></i> Tocha</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="wood-lamp-post"><div class="link"><i class="sprite-icon wood-lamp-post"></i> Poste de luz de madeira</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="iron-lamp-post"><div class="link"><i class="sprite-icon iron-lamp-post"></i> Poste de luz de ferro</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="campfire"><div class="link"><i class="sprite-icon campfire"></i> Fogueira</div></li>
+
+                                    <!-- Debris -->
+                                    <li class="tools building" data-restriction="accessible" data-id="large-rock"><div class="link"><i class="sprite-icon large-rock"></i> Pedra grande</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="large-log"><div class="link"><i class="sprite-icon large-log"></i> Tronco grande</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="large-stump"><div class="link"><i class="sprite-icon large-stump"></i> Toco grande</div></li>
+                                    <li class="tools brush" data-restriction="accessible" data-type="stone"><div class="link"><i class="sprite-icon stone"></i> Pedra</div></li>
+                                    <li class="tools brush" data-restriction="accessible" data-type="twig"><div class="link"><i class="sprite-icon twig"></i> Graveto</div></li>
+                                    <li class="tools building" data-restriction="accessible" data-id="meteorite"><div class="link"><i class="sprite-icon meteorite"></i> Meteorito</div></li>
+
+                                    <!-- Restriction painting -->
+                                    <li class="tools brush" data-type="object-restriction"><div class="link"><i class="sprite-icon object-restriction"></i> Bloqueio de objetos</div></li>
+                                    <li class="tools brush" data-type="building-restriction"><div class="link"><i class="sprite-icon building-restriction"></i> Bloqueio de construções</div></li>
+
+                                </ul>
+                            </li>
+                            <li class="divider"></li>
+
+                            <li class="has-dropdown">
+                                <a href="#" class="show-for-xlarge-up" title="Estradas e pisos">Estradas e pisos</a>
+                                <a href="#" class="hide-for-xlarge-up" title="Estradas e pisos">EP</a>
+                                <ul class="dropdown">
+                                    <li class="tools brush" data-type="road"><div class="link"><i class="sprite-icon cobblestone"></i> Caminho de pedras</div></li>
+                                    <li class="tools brush" data-type="gravel-path"><div class="link"><i class="sprite-icon gravel-path"></i> Caminho de cascalho</div></li>
+                                    <li class="tools brush" data-type="wood-path"><div class="link"><i class="sprite-icon wood-path"></i> Caminho de madeira</div></li>
+                                    <li class="tools brush" data-type="steppingstone-path"><div class="link"><i class="sprite-icon stone-path"></i> Pedra de passo</div></li>
+                                    <li class="tools brush" data-type="crystal-path"><div class="link"><i class="sprite-icon crystal-path"></i> Caminho de cristal</div></li>
+                                    <li class="tools brush" data-type="wood-floor"><div class="link"><i class="sprite-icon wood-floor"></i> Piso de madeira</div></li>
+                                    <li class="tools brush" data-type="brick-floor"><div class="link"><i class="sprite-icon brick-floor"></i> Piso de tijolos</div></li>
+                                    <li class="tools brush" data-type="straw-floor"><div class="link"><i class="sprite-icon straw-floor"></i> Piso de palha</div></li>
+                                    <li class="tools brush" data-type="weathered-floor"><div class="link"><i class="sprite-icon weather-floor"></i> Piso envelhecido</div></li>
+                                    <li class="tools brush" data-type="stone-floor"><div class="link"><i class="sprite-icon stone-floor"></i> Piso de pedra</div></li>
+                                    <li class="tools brush" data-type="crystal-floor"><div class="link"><i class="sprite-icon crystal-floor"></i> Piso de cristal</div></li>
+                                    <li class="tools brush" data-type="rustic-plank-floor"><div class="link"><i class="sprite-icon rustic-plank-floor"></i> Piso de tábuas rústicas</div></li>
+                                    <li class="tools brush" data-type="stone-walkway"><div class="link"><i class="sprite-icon stone-walkway"></i> Passarela de pedra</div></li>
+                                </ul>
+                            </li>
+                            <li class="divider"></li>
+                            <li class="tools brush eraser" data-type="eraser"><div class="link" title="Borracha (E)"><i class="fa fa-eraser"></i></div></li>
+                            <li class="divider"></li>
+                            <li class="tools brush select" data-type="select"><div class="link" title="Selecionar / mover (S)"><i class="fa fa-mouse-pointer"></i></div></li>
+                            
+                        </ul>
+                        <!-- Right Nav Section -->
+                        <ul class="right nf-right">
+                            <li class="divider"></li>
+                            <li class="nf-nav-icon"><a href="#" id="nf-undo" title="Desfazer (Ctrl+Z)"><i class="fa fa-undo"></i><span class="nf-mobile-label">Desfazer</span></a></li>
+                            <li class="nf-nav-icon"><a href="#" id="nf-redo" title="Refazer (Ctrl+Y)"><i class="fa fa-repeat"></i><span class="nf-mobile-label">Refazer</span></a></li>
+                            <li class="divider"></li>
+                            <li class="has-dropdown">
+                                <a href="#" title="Mapas"><i class="fa fa-map-o"></i> <span class="nf-nav-label">Mapas</span></a>
+                                <ul class="dropdown nf-layout-menu">
+<li class="tools"><div class="link"><b><u>Mapas oficiais</u></b></div></li>
+                                    <li class="tools"><div class="link switch-layout" data-official="true" data-layout="regular"><i class="fa fa-tree"></i> Fazenda Padrão</div></li>
+                                    <li class="tools"><div class="link switch-layout" data-official="true" data-layout="combat"><i class="fa fa-tree"></i> Fazenda de Combate</div></li>
+                                    <li class="tools"><div class="link switch-layout" data-official="true" data-layout="fishing"><i class="fa fa-tree"></i> Fazenda de Pesca</div></li>
+                                    <li class="tools"><div class="link switch-layout" data-official="true" data-layout="foraging"><i class="fa fa-tree"></i> Fazenda de Coleta</div></li>
+                                    <li class="tools"><div class="link switch-layout" data-official="true" data-layout="mining"><i class="fa fa-tree"></i> Fazenda de Mineração</div></li>
+                                    <li class="tools"><div class="link switch-layout" data-official="true" data-layout="ranching"><i class="fa fa-tree"></i> Fazenda de Criação</div></li>
+                                    <li class="tools"><div class="link switch-layout" data-official="true" data-layout="beach"><i class="fa fa-tree"></i> Fazenda na Praia</div></li>
+                                    <li class="tools"><div class="link switch-layout" data-official="true" data-layout="fourcorners"><i class="fa fa-tree"></i> Quatro Cantos</div></li>
+                                    <li class="tools"><div class="link switch-layout" data-official="true" data-layout="quarry"><i class="fa fa-tree"></i> Pedreira</div></li>
+                                    <li class="tools"><div class="link switch-layout" data-official="true" data-layout="ginger_island"><i class="fa fa-tree"></i> Ilha Gengibre</div></li>
+                                    <li class="tools"><div class="link"><b><u>Interiores</u></b></div></li>
+                                    <li class="tools"><div class="link switch-layout" data-layout="greenhouse"><i class="fa fa-home"></i> Estufa</div></li>
+                                    <li class="tools"><div class="link switch-layout" data-layout="barn"><i class="fa fa-home"></i> Celeiro</div></li>
+                                    <li class="tools"><div class="link switch-layout" data-layout="barn-big"><i class="fa fa-home"></i> Celeiro grande</div></li>
+                                    <li class="tools"><div class="link switch-layout" data-layout="barn-deluxe"><i class="fa fa-home"></i> Celeiro de luxo</div></li>
+                                    <li class="tools"><div class="link switch-layout" data-layout="coop"><i class="fa fa-home"></i> Galinheiro</div></li>
+                                    <li class="tools"><div class="link switch-layout" data-layout="coop-big"><i class="fa fa-home"></i> Galinheiro grande</div></li>
+                                    <li class="tools"><div class="link switch-layout" data-layout="coop-deluxe"><i class="fa fa-home"></i> Galinheiro de luxo</div></li>
+                                    <li class="tools"><div class="link switch-layout" data-layout="shed"><i class="fa fa-home"></i> Barracão</div></li>
+                                    <li class="tools"><div class="link switch-layout" data-layout="shed-big"><i class="fa fa-home"></i> Barracão grande</div></li>
+                                    <li class="tools parent"><div class="link"><b><u>Mapas da comunidade (mods)</u></b></div></li>
+                                    <ul class="submenu">
+                                        <li class="tools"><div class="link switch-layout" data-layout="bigger-standard-farm" title="by lillvik"><i class="fa fa-cube"></i> Bigger Standard Farm</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="capitalist-dream-2" title="by DaisyNiko"><i class="fa fa-cube"></i> Capitalist Dream 2</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="more-space-forest" title="by SailorDrew"><i class="fa fa-cube"></i> More Space Forest</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="omni-farm" title="by lambui"><i class="fa fa-cube"></i> OmniFarm</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="immersive-farm-2-remastered" title="by FlashShifter"><b><i class="fa fa-cube"></i> Immersive Farm 2 remastered</b></div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="immersive-farm-2-remastered-no-static" title="by FlashShifter"><b><i class="fa fa-cube"></i> Immersive Farm 2 remastered no fences, no paths</b></div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="grandpas-farm" title="by FlashShifter"><b> Grandpas Farm</b></div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="grandpas-farm-sandbox" title="by FlashShifter"><b> Grandpas Farm (Sandbox)</b></div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="ultimate-farm" title="by DaisyNiko">Ultimate farm</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="bigger-better-hilltop" title="by XCube591">A Bigger Better Hilltop</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="neat-farm" title="by Opalie">Opalie's Neat Farm</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="farm-extended" title="by Forkmaster"><b>Farm Extended</b></div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="community-farm" title="by SgtPickles"><b>Community Farm</b></div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="wonderful-farm-life" title="by taintedwheat & JinxieWinxie">WonderfulFarmLife</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="hill-top-forest" title="by Minnue">Hill-top forest</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="fancy-farm" title="by Williambeepbeep">Fancy farm</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="sv-expansion" title="by tegobash">Stardew Valley Expansion</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="white-farm" title="by Meevers">White Water Farm Map</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="immersive-farm-2" title="by Zander">Immersive Farm 2</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="memory-farm-standard" title="by Attitude Rains">Memory Farm - Standard</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="memory-farm-fishing" title="by Attitude Rains">Memory Farm - Fishing</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="memory-farm-foraging" title="by Attitude Rains">Memory Farm - Foraging</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="memory-farm-mining" title="by Attitude Rains">Memory Farm - Mining</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="capitalist-dream" title="by DaisyNiko">Capitalist Dream</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="larger-hilltop" title="by Draylon">Larger Hilltop</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="forest-meadow" title="by DaisyNiko">Forest Meadow</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="everfarm" title="by Draylon">Everfarm</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="waff" title="by Archibald_TK">WaFF</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="waffle" title="by Archibald_TK">WaFFLE</div></li>
+                                        <li class="tools"><div class="link"><b><u>Mapas da Ali</u></b></div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="alis-farm-map-edit" title="by Mushfae"><img src="img/alis_avatar.jpg" width="20px" height="20px"> Ali's Farm map edit</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="alis-flower-farm" title="by Mushfae"><img src="img/alis_avatar.jpg" width="20px" height="20px"> Ali's Flower Farm</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="alis-foraging-map" title="by Mushfae"><img src="img/alis_avatar.jpg" width="20px" height="20px"> Ali's Foraging Map</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="alis-mountain-map" title="by Mushfae"><img src="img/alis_avatar.jpg" width="20px" height="20px"> Ali's Mountain Farm</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="secret-forest" title="by Mushfae"><img src="img/alis_avatar.jpg" width="20px" height="20px"> Ali's Secret Forest Farm</div></li>
+                                        <li class="tools"><div class="link switch-layout" data-layout="cherryblossonhh" title="by Acerbicon">Cherryblosunhh</div></li>
+                                        <li class="tools"><a href="#custom-layout"><div class="link"><u>Faltou algum mapa?</u></div></a></li>
+                                    </ul>
+                                </ul>
+                            </li>
+                            <li class="has-dropdown">
+                                <a href="#" title="Opções"><i class="fa fa-sliders"></i> <span class="nf-nav-label">Opções</span></a>
+                                <ul class="dropdown nf-options-menu">
+                                    <li class="tools"><div class="toggle-highlight toggleable highlight-sprinkler link" data-highlight="sprinkler"><i class="fa fa-remove"></i> Destacar aspersores</div></li>
+                                    <li class="tools"><div class="toggle-highlight toggleable highlight-scarecrow link" data-highlight="scarecrow"><i class="fa fa-remove"></i> Destacar espantalhos</div></li>
+                                    <li class="tools"><div class="toggle-highlight toggleable highlight-bee link" data-highlight="hive"><i class="fa fa-remove"></i> Destacar colmeias</div></li>
+                                    <li class="tools"><div class="toggle-highlight toggleable highlight-junimo-hut link" data-highlight="hut"><i class="fa fa-remove"></i> Destacar cabanas Junimo</div></li>
+                                    <li class="tools"><div class="link toggleable greenhouse-switch"><i class="fa fa-remove"></i> Alternar estufa</div></li>
+                                    <li class="tools"><div class="link toggleable brush-overwrite"><i class="fa fa-remove"></i> Pincel sobrescrever</div></li>
+                                    <li class="tools"><div class="link toggleable freemode"><i class="fa fa-remove"></i> Pincel livre (arrastar)</div></li>
+                                    <li class="tools"><div class="link toggleable coordinates"><i class="fa fa-remove"></i> Mostrar coordenadas</div></li>
+                                    <li class="tools"><div class="link toggleable active hide-stuff"><i class="fa fa-check"></i> Mostrar grade</div></li>
+                                    <li class="tools"><div class="link toggleable active restriction-check"><i class="fa fa-check"></i> Bloquear lugares inválidos</div></li>
+                                    <li class="tools"><div class="link toggleable count-switch"><i class="fa fa-remove"></i> Contagem de objetos</div></li>
+                                    <li class="tools"><div class="link toggleable active tooltip-switch"><i class="fa fa-check"></i> Dicas dos objetos</div></li>
+                                    <li class="powered-by">Camadas de dados</li>
+                                    <li class="tools"><div class="link building-layer"><i class="fa fa-cube"></i> Onde dá pra construir</div></li>
+                                    <li class="tools"><div class="link tillable-layer"><i class="fa fa-cube"></i> Onde dá pra plantar</div></li>
+                                    <li class="tools"><div class="link accessibility-layer"><i class="fa fa-cube"></i> Onde dá pra andar</div></li>
+                                    <li class="tools"><div class="link clear-layer"><i class="fa fa-remove"></i> Limpar camadas</div></li>
+                                </ul>
+                            </li>
+                            <li class="divider"></li>
+                            <li class="nf-nav-icon nf-nav-love"><a href="#" id="nf-notes-btn" title="Nosso cantinho: nomes, metas e recadinhos"><i class="fa fa-heart"></i><span class="nf-mobile-label">Nosso cantinho</span></a></li>
+                            <li><a href="#" id="nf-share-btn" class="nf-share-btn" title="Compartilhar nosso plano"><i class="fa fa-share-alt"></i> <span class="nf-nav-label">Compartilhar</span></a></li>
+                            <li class="has-dropdown">
+                                <a href="#" title="Salvar e exportar"><i class="fa fa-download"></i><span class="nf-mobile-label">Salvar / exportar</span></a>
+                                <ul class="dropdown">
+                                    <li class="tools"><div class="link" id="nf-export-png"><i class="fa fa-picture-o"></i> Salvar mapa como imagem (PNG)</div></li>
+                                    <li class="tools"><div class="link" id="nf-export-json"><i class="fa fa-file-code-o"></i> Baixar backup do plano (.json)</div></li>
+                                    <li class="tools"><div class="link" id="nf-import-json"><i class="fa fa-folder-open-o"></i> Importar backup (.json)</div></li>
+                                </ul>
+                            </li>
+                            <li class="divider"></li>
+                            <li class="nf-nav-icon nf-nav-danger"><a href="#" id="nf-reset" title="Recomeçar do zero"><i class="fa fa-trash"></i><span class="nf-mobile-label">Recomeçar do zero</span></a></li>
+                        </ul>
+                    </section>
+                </nav>
+            </div>
+
+            <input type="file" id="nf-import-file" accept=".json,application/json" hidden>
+
+            <!-- main editor -->
+            <div class="editor nf-editor" id="nf-editor">
+                <div class="editor-loader" id="nf-loader">
+                    <div class="loader">
+                        <img class="loader-icon" src="img/hourglass.gif" alt=""><br>
+                        Preparando a fazenda... 🌱
+                    </div>
+                </div>
+
+                <svg width="1280" height="1040" id="editor"></svg>
+
+                <div class="nf-status">
+                    <span class="nf-pill nf-pill-room" id="nf-room-pill"><i class="fa fa-seedling"></i> <span id="nf-room-text">Plano solo</span></span>
+                    <span class="nf-pill nf-pill-save" id="nf-save-pill"><i class="fa fa-check"></i> <span id="nf-save-text">Salvo</span></span>
+                </div>
+                <div class="nf-partner" id="nf-partner" hidden></div>
+                <div class="nf-hint" id="nf-hint" hidden></div>
+
+                <div class="custom-layout-notification notification" id="nf-mod-note">
+                    <div class="header">Você está usando um mapa da comunidade (mod)</div>
+                    <div class="content">
+                        <a href="#" target="_blank" class="layout-url"><span class="layout-name">Mapa</span></a> por <span class="layout-author">autor</span><br>
+                        <small>Para usar no jogo, instale o mesmo mod.</small>
+                    </div>
+                </div>
+
+                <div class="count-report-notification notification nf-count" id="nf-count">
+                    <div class="header">Contagem de objetos <span class="nf-count-close" id="nf-count-close" title="Fechar">✕</span></div>
+                    <div class="content"></div>
+                </div>
+            </div>
+
+            <!-- help / credits -->
+            <div class="nf-info">
+                <div class="nf-info-card">
+                    <h3><i class="fa fa-gamepad"></i> Como brincar</h3>
+                    <ul>
+                        <li>Escolha um item no menu (ex.: <b>Construções → Celeiro</b>) e clique no mapa para colocar. Arraste para pintar áreas maiores.</li>
+                        <li>Segure <span class="key">Shift</span>, <span class="key">Ctrl</span> ou <span class="key">⌘</span> ao colocar uma construção para colocar várias em sequência.</li>
+                        <li><span class="key">E</span> liga a borracha (aperte de novo para voltar ao pincel). <span class="key">S</span> volta para a setinha de mover.</li>
+                        <li>Segure <span class="key">W</span> para ver rapidinho o alcance de aspersores, espantalhos, colmeias e cabanas Junimo.</li>
+                        <li>Para apagar uma construção: clique nela com a borracha, selecione e aperte <span class="key">Del</span>/<span class="key">Esc</span>, ou arraste para um lugar inválido.</li>
+                        <li><span class="key">Ctrl</span>+<span class="key">Z</span> desfaz e <span class="key">Ctrl</span>+<span class="key">Y</span> refaz. Setas do teclado ou botão do meio do mouse rolam o mapa.</li>
+                        <li>Em <b>Opções</b> dá pra ligar o <b>pincel sobrescrever</b>, o <b>pincel livre</b>, a <b>contagem de objetos</b> e as camadas de restrição.</li>
+                    </ul>
+                </div>
+                <div class="nf-info-card">
+                    <h3><i class="fa fa-heart"></i> Nosso cantinho</h3>
+                    <ul>
+                        <li><b>Para a Momolada &lt;3:</b> feito com muito amor para <b>Myrella</b>. Toda vez que o app abre, uma declaração de amor aparece só pra ela. 🌻</li>
+                        <li><b>Compartilhar 💌:</b> crie um link e mande pro amor. Quem abrir entra na mesma fazenda e edita junto, em tempo real.</li>
+                        <li><b>Nosso cantinho 💛:</b> guardem os nomes de vocês, as metas do jogo e recadinhos. Tudo fica salvo com o plano.</li>
+                        <li><b>Coração de flores 🌷:</b> no cantinho tem um botão que carimba um coração de flores no mapa.</li>
+                        <li><b>Backup:</b> no menu de download você salva o mapa como imagem (PNG) ou baixa um backup do plano.</li>
+                        <li>O plano salva sozinho neste aparelho. Sem anúncios, sem cadastro, sem pressa. 🌻</li>
+                    </ul>
+                </div>
+                <div class="nf-info-card nf-credits">
+                    <h3><i class="fa fa-star"></i> Créditos &amp; carinho</h3>
+                    <p>Esta é uma versão carinhosa feita a partir do <a href="https://github.com/hpeinar/stardewplanner" target="_blank" rel="noopener">Stardew Planner v2</a>, criado por <b>Henrik Peinar</b> e publicado sob a licença Apache 2.0. Obrigado também a /u/zaxcz (imagens dos mapas), /u/Jurk0wski (tamanhos das construções), /u/ThisIsMyName777, ClairelyClaire (cultivos), R3ality, upload.farm, Pathoschild/SMAPI e toda a comunidade do Stardew.</p>
+                    <p><b>Stardew Valley</b> é criação de <b>ConcernedApe</b>. Este é um projeto de fã, sem fins comerciais e sem anúncios, feito só para dois fazendeiros apaixonados. 💛</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== Overlays ===================== -->
+
+    <!-- boas-vindas / onboarding -->
+    <div class="nf-overlay" id="nf-welcome" hidden>
+        <div class="nf-card nf-welcome-card">
+            <div class="nf-card-emoji">🌻 💛 🌻</div>
+            <h2>Nossa Fazenda</h2>
+            <p class="nf-sub">Um cantinho só nosso para planejar a fazenda dos nossos sonhos no <b>Stardew Valley</b>.<br><span class="nf-sub-love">Feito com 💛 para a minha Momolada &lt;3 — Myrella.</span></p>
+            <div class="nf-names" id="nf-welcome-names">
+                <label>Seu nome
+                    <input type="text" id="nf-welcome-name-a" maxlength="20" placeholder="ex.: Myrella" autocomplete="off">
+                </label>
+                <label id="nf-welcome-love-label">Nome do amor
+                    <input type="text" id="nf-welcome-name-b" maxlength="20" placeholder="ex.: Momolada &lt;3" autocomplete="off">
+                </label>
+            </div>
+            <p class="nf-welcome-room" id="nf-welcome-room" hidden>Você abriu um link compartilhado. Digite seu nome para entrar no plano de vocês. 💛</p>
+            <div class="nf-card-actions">
+                <button type="button" class="nf-btn nf-btn-primary" id="nf-welcome-continue">Começar a planejar 💛</button>
+                <button type="button" class="nf-btn nf-btn-ghost" id="nf-welcome-fresh" hidden>Recomeçar do zero</button>
+            </div>
+            <p class="nf-welcome-hint" id="nf-welcome-hint">Dica: depois de começar, toque em <b>Compartilhar</b> para criar um link mágico que abre este mesmo plano no celular ou no computador do amor. ✨</p>
+        </div>
+    </div>
+
+    <!-- compartilhar -->
+    <div class="nf-modal" id="nf-share-modal" hidden>
+        <div class="nf-modal-backdrop" data-close="nf-share-modal"></div>
+        <div class="nf-card nf-share-card" role="dialog" aria-modal="true" aria-labelledby="nf-share-title">
+            <button type="button" class="nf-x nf-modal-x" data-close="nf-share-modal" title="Fechar">✕</button>
+            <h2 id="nf-share-title">Compartilhar nosso plano 💌</h2>
+
+            <div id="nf-share-empty">
+                <p>Crie um <b>link mágico</b> para esta fazenda. Quem abrir o link entra no mesmo plano e pode editar junto, em tempo real.</p>
+                <ul class="nf-share-points">
+                    <li>💛 Vocês dois editam o mesmo mapa ao mesmo tempo.</li>
+                    <li>📱 Funciona no computador e no celular.</li>
+                    <li>💾 O plano fica salvo sozinho em cada aparelho.</li>
+                </ul>
+                <button type="button" class="nf-btn nf-btn-primary nf-btn-wide" id="nf-create-room">Criar nosso link compartilhado</button>
+            </div>
+
+            <div id="nf-share-live" hidden>
+                <div class="nf-share-status" id="nf-share-status">Conectando...</div>
+                <label class="nf-share-label" for="nf-share-url">Link do nosso plano</label>
+                <div class="nf-copy-row">
+                    <input type="text" id="nf-share-url" readonly>
+                    <button type="button" class="nf-btn nf-btn-primary" id="nf-copy-link"><i class="fa fa-link"></i> Copiar</button>
+                </div>
+                <div class="nf-share-actions">
+                    <a class="nf-btn nf-btn-wa" id="nf-share-wa" target="_blank" rel="noopener"><i class="fa fa-whatsapp"></i> Mandar no WhatsApp</a>
+                    <button type="button" class="nf-btn nf-btn-ghost" id="nf-wave-btn"><i class="fa fa-hand-paper-o"></i> Mandar um oi</button>
+                    <button type="button" class="nf-btn nf-btn-ghost" id="nf-kiss-btn"><i class="fa fa-heart"></i> Beijinho</button>
+                </div>
+                <div class="nf-qr" id="nf-qr"></div>
+                <p class="nf-mini">Abra o link em outro aparelho ou peça pro amor abrir. O QR Code leva direto para o plano. Guardem o link com carinho: quem tiver acesso pode ver e editar. 🤫</p>
+                <button type="button" class="nf-linkbtn" id="nf-leave-room">Sair desta sala (o plano continua salvo aqui)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- gaveta "Nosso cantinho" -->
+    <aside class="nf-drawer" id="nf-notes" aria-hidden="true">
+        <div class="nf-drawer-head">
+            <h2><i class="fa fa-heart"></i> Nosso cantinho</h2>
+            <button type="button" class="nf-x" id="nf-notes-close" title="Fechar">✕</button>
+        </div>
+        <div class="nf-drawer-body">
+            <p class="nf-drawer-lead">Tudo aqui é compartilhado com o amor quando vocês estão na mesma sala. 💛</p>
+
+            <section class="nf-field-group">
+                <h3>Quem tá planejando</h3>
+                <div class="nf-row2">
+                    <label>Você <input type="text" id="nf-name-me" maxlength="20" placeholder="Seu nome" autocomplete="off"></label>
+                    <label>Seu amor <input type="text" id="nf-name-love" maxlength="20" placeholder="Nome do amor" autocomplete="off"></label>
+                </div>
+            </section>
+
+            <section class="nf-field-group">
+                <h3>Nossas metas no jogo</h3>
+                <ul class="nf-goals" id="nf-goals"></ul>
+                <form class="nf-goal-add" id="nf-goal-form">
+                    <input type="text" id="nf-goal-input" maxlength="90" placeholder="ex.: juntar 1 milhão de gold" autocomplete="off">
+                    <button type="submit" class="nf-btn nf-btn-small nf-btn-primary">Adicionar</button>
+                </form>
+            </section>
+
+            <section class="nf-field-group">
+                <h3>Recadinhos</h3>
+                <textarea id="nf-note" rows="4" maxlength="1200" placeholder="Deixe um recado fofo ou combinem o próximo passo da fazenda..."></textarea>
+            </section>
+
+            <section class="nf-field-group nf-heart-box">
+                <h3>Coração de flores</h3>
+                <p>Carimba um coração de flores no mapa (dá pra desfazer com Ctrl+Z).</p>
+                <div class="nf-row2">
+                    <button type="button" class="nf-btn nf-btn-primary" id="nf-heart-stamp"><i class="fa fa-heart"></i> Carimbar coração</button>
+                    <span class="nf-heart-count" id="nf-heart-count">🌻 0 corações plantados</span>
+                </div>
+                <p class="nf-mini">Dica: escolha um lugar fofo perto da casa ou da estufa.</p>
+            </section>
+        </div>
+    </aside>
+
+    <div class="nf-drawer-backdrop" id="nf-drawer-backdrop" hidden></div>
+    <div class="nf-toasts" id="nf-toasts" aria-live="polite"></div>
+    <div class="nf-heartburst" id="nf-heartburst" aria-hidden="true"></div>
+
+    <!-- scripts -->
+    <script src="vendor/jquery.min.js"></script>
+    <script src="vendor/snap.svg-min.js"></script>
+    <script src="vendor/modernizr.min.js"></script>
+    <script src="vendor/foundation.min.js"></script>
+
+    <script src="js/data/sprites.js?v=20261225"></script>
+    <script src="js/data/layouts.js?v=20261225"></script>
+    <script src="js/engine/building.js?v=20261225"></script>
+    <script src="js/engine/brush.js?v=20261225"></script>
+    <script src="js/engine/board.js?v=20261225"></script>
+
+    <script src="vendor/qrcode.js"></script>
+    <script src="vendor/qrcode_UTF8.js"></script>
+    <script src="vendor/mqtt.min.js"></script>
+    <script src="js/sync.js?v=20261225"></script>
+    <script src="js/app.js?v=20261225"></script>
+    <script>
+        $(document).foundation();
+    </script>
+</body>
+</html>
