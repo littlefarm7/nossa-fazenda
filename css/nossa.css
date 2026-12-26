@@ -1474,7 +1474,7 @@ body.nf-body {
 .nf-settings-box { background: #fbf0d8; border: 1px solid #ecd9b2; border-radius: 13px; padding: 12px 14px; margin-bottom: 12px; }
 .nf-settings-box h3 { margin: 0 0 8px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #8a6a44; font-weight: 800; }
 .nf-checks { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px 12px; }
-.nf-checks label { display: flex; align-items: center; gap: 7px; font-size: 13.5px; color: #4a3117; font-weight: 600; margin: 0; text-transform: none; letter-spacing: 0; cursor: pointer; }
+.nf-checks label { display: flex; flex-direction: row; align-items: center; gap: 7px; font-size: 13.5px; color: #4a3117; font-weight: 600; margin: 0; text-transform: none; letter-spacing: 0; cursor: pointer; }
 .nf-checks input[type="checkbox"] { margin: 0; accent-color: var(--nf-pink-deep); width: 16px; height: 16px; }
 .nf-settings-zoom { display: flex; align-items: center; gap: 12px; margin: 4px 0 10px; }
 .nf-settings-zoom label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: #8a6a44; margin: 0; }
