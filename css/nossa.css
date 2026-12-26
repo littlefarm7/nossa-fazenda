@@ -1438,3 +1438,68 @@ body.nf-body {
     .nf-chat-fab { left: 10px; bottom: 10px; width: 44px; height: 44px; }
     .nf-chat-emotes button { width: 32px; height: 32px; font-size: 18px; }
 }
+
+.nf-cache-box { border-color: #4d3b28; }
+.nf-cache-box .nf-btn-ghost { color: #f1e2c8; border-color: #6a5436; }
+.nf-cache-box .nf-btn-ghost:hover { background: #4a3a28; color: #fff; }
+
+/* ======================= ⚙️ Configurações e 💾 Salvos ======================= */
+.nf-card select {
+    background: #fffdf6;
+    border: 2px solid #e6d3ae;
+    border-radius: 11px;
+    padding: 9px 30px 9px 12px;
+    font-size: 14px;
+    color: var(--nf-ink);
+    font-family: inherit;
+    height: auto;
+    margin: 0;
+    width: 100%;
+    box-sizing: border-box;
+    outline: none;
+    box-shadow: none;
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%236b533a' stroke-width='2' stroke-linecap='round'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+}
+.nf-card select:focus { border-color: var(--nf-yellow-deep); box-shadow: 0 0 0 3px rgba(247, 201, 72, .35); }
+.nf-settings-card { width: min(600px, 96vw); }
+.nf-settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 4px 0 14px; }
+.nf-field {
+    display: flex; flex-direction: column; gap: 6px;
+    font-size: 11px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; color: #8a6a44;
+}
+.nf-settings-box { background: #fbf0d8; border: 1px solid #ecd9b2; border-radius: 13px; padding: 12px 14px; margin-bottom: 12px; }
+.nf-settings-box h3 { margin: 0 0 8px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #8a6a44; font-weight: 800; }
+.nf-checks { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px 12px; }
+.nf-checks label { display: flex; align-items: center; gap: 7px; font-size: 13.5px; color: #4a3117; font-weight: 600; margin: 0; text-transform: none; letter-spacing: 0; cursor: pointer; }
+.nf-checks input[type="checkbox"] { margin: 0; accent-color: var(--nf-pink-deep); width: 16px; height: 16px; }
+.nf-settings-zoom { display: flex; align-items: center; gap: 12px; margin: 4px 0 10px; }
+.nf-settings-zoom label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: #8a6a44; margin: 0; }
+.nf-settings-zoom input[type="range"] { flex: 1; accent-color: var(--nf-yellow-deep); margin: 0; }
+.nf-settings-zoom span { min-width: 48px; text-align: right; font-weight: 800; color: #4a3117; font-size: 13px; }
+.nf-settings-actions { flex-direction: row; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+.nf-saves-card { width: min(580px, 96vw); }
+.nf-saves-lead { font-size: 13px; line-height: 1.55; color: #5b4429; margin: 0 0 12px; }
+.nf-slots { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.nf-slot { background: #fbf0d8; border: 1px solid #ecd9b2; border-radius: 13px; padding: 10px 12px; }
+.nf-slot.is-empty { opacity: .82; }
+.nf-slot-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.nf-slot-head b { font-size: 14px; color: #4a3117; }
+.nf-slot-info { font-size: 11.5px; color: #8a6a44; font-weight: 600; }
+.nf-slot-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.nf-slot-actions .nf-btn { padding: 8px 12px; font-size: 12px; }
+.nf-slot-actions .nf-btn[disabled] { opacity: .4; cursor: not-allowed; }
+.nf-saves-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.nf-saves-actions .nf-btn { padding: 9px 13px; font-size: 12.5px; }
+@media (max-width: 640px) {
+    .nf-settings-grid { grid-template-columns: 1fr; }
+    .nf-checks { grid-template-columns: 1fr 1fr; }
+}
+/* top bar: em telas médias, ícones do lado direito sem rótulos para caber tudo */
+@media (min-width: 769px) and (max-width: 1560px) {
+    .nf-topbar .right .nf-nav-label { display: none; }
+    .nf-topbar .right > li > a.nf-share-btn { padding: 0 11px; }
+}

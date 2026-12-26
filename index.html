@@ -15,8 +15,8 @@
 
     <link rel="stylesheet" href="vendor/foundation.min.css">
     <link rel="stylesheet" href="vendor/font-awesome.min.css">
-    <link rel="stylesheet" href="css/style.css?v=20261225">
-    <link rel="stylesheet" href="css/nossa.css?v=20261225">
+    <link rel="stylesheet" href="css/style.css?v=20261227">
+    <link rel="stylesheet" href="css/nossa.css?v=20261227">
 </head>
 <body class="nf-body saveImportDrop">
 
@@ -373,6 +373,9 @@
                                 </ul>
                             </li>
                             <li class="divider"></li>
+                            <li class="nf-nav-icon"><a href="#" id="nf-saves-btn" title="Salvos (4 espaços), backup e imagem"><i class="fa fa-save"></i><span class="nf-mobile-label">Salvos</span></a></li>
+                            <li class="nf-nav-icon"><a href="#" id="nf-settings-btn" title="Configurações"><i class="fa fa-cog"></i><span class="nf-mobile-label">Configurações</span></a></li>
+                            <li class="divider"></li>
                             <li class="nf-nav-icon nf-nav-love"><a href="#" id="nf-notes-btn" title="Nosso cantinho: nomes, metas e recadinhos"><i class="fa fa-heart"></i><span class="nf-mobile-label">Nosso cantinho</span></a></li>
                             <li><a href="#" id="nf-share-btn" class="nf-share-btn" title="Compartilhar nosso plano"><i class="fa fa-share-alt"></i> <span class="nf-nav-label">Compartilhar</span></a></li>
                             <li class="has-dropdown">
@@ -381,6 +384,7 @@
                                     <li class="tools"><div class="link" id="nf-export-png"><i class="fa fa-picture-o"></i> Salvar mapa como imagem (PNG)</div></li>
                                     <li class="tools"><div class="link" id="nf-export-json"><i class="fa fa-file-code-o"></i> Baixar backup do plano (.json)</div></li>
                                     <li class="tools"><div class="link" id="nf-import-json"><i class="fa fa-folder-open-o"></i> Importar backup (.json)</div></li>
+                                    <li class="tools"><div class="link" id="nf-clear-cache"><i class="fa fa-eraser"></i> Zerar cache deste aparelho</div></li>
                                 </ul>
                             </li>
                             <li class="divider"></li>
@@ -560,10 +564,87 @@
                 </div>
                 <p class="nf-mini">Dica: escolha um lugar fofo perto da casa ou da estufa.</p>
             </section>
+
+            <section class="nf-field-group nf-cache-box">
+                <h3>Cache do aparelho</h3>
+                <p>Se algo ficar estranho ou quiserem começar do zero neste navegador, limpe os dados locais do app (rascunho, planos em cache, nomes e preferências). O plano que está na sala compartilhada não é apagado.</p>
+                <button type="button" class="nf-btn nf-btn-ghost nf-btn-wide" id="nf-clear-cache-drawer"><i class="fa fa-eraser"></i> Zerar cache e recarregar</button>
+            </section>
         </div>
     </aside>
 
     <div class="nf-drawer-backdrop" id="nf-drawer-backdrop" hidden></div>
+
+    <!-- ⚙️ Configurações (inspirado no painel Settings do stardewplanner.com) -->
+    <div class="nf-modal" id="nf-settings-modal" hidden>
+        <div class="nf-modal-backdrop" data-close="nf-settings-modal"></div>
+        <div class="nf-card nf-settings-card" role="dialog" aria-modal="true" aria-labelledby="nf-settings-title">
+            <button type="button" class="nf-x nf-modal-x" data-close="nf-settings-modal" title="Fechar">✕</button>
+            <h2 id="nf-settings-title">Configurações ⚙️</h2>
+            <div class="nf-settings-grid">
+                <label class="nf-field">Fazenda
+                    <select id="nf-set-farm"></select>
+                </label>
+                <label class="nf-field">Estufa
+                    <select id="nf-set-greenhouse">
+                        <option value="broken">Quebrada</option>
+                        <option value="fixed">Consertada</option>
+                    </select>
+                </label>
+                <label class="nf-field">Estação do ano
+                    <select id="nf-set-season">
+                        <option value="spring">Primavera</option>
+                        <option value="summer">Verão</option>
+                        <option value="fall">Outono</option>
+                        <option value="winter">Inverno</option>
+                    </select>
+                </label>
+                <label class="nf-field">Colisão (bloquear lugares inválidos)
+                    <select id="nf-set-collision">
+                        <option value="on">Ligada</option>
+                        <option value="off">Desligada</option>
+                    </select>
+                </label>
+            </div>
+            <div class="nf-settings-box">
+                <h3>Efeitos</h3>
+                <div class="nf-checks">
+                    <label><input type="checkbox" id="nf-set-hl-sprinkler"> Aspersores</label>
+                    <label><input type="checkbox" id="nf-set-hl-scarecrow"> Espantalhos</label>
+                    <label><input type="checkbox" id="nf-set-hl-bee"> Colmeias</label>
+                    <label><input type="checkbox" id="nf-set-hl-junimo"> Junimo</label>
+                    <label><input type="checkbox" id="nf-set-grid"> Grade</label>
+                    <label><input type="checkbox" id="nf-set-sound"> Sons do chat</label>
+                </div>
+            </div>
+            <div class="nf-settings-zoom">
+                <label for="nf-set-zoom">Zoom</label>
+                <input type="range" id="nf-set-zoom" min="50" max="150" step="5" value="100">
+                <span id="nf-set-zoom-val">100%</span>
+            </div>
+            <p class="nf-mini">A estação muda o cenário do mapa Padrão (Primavera, Verão, Outono e Inverno). Fazenda, estufa, estação, colisão e efeitos ficam salvos e sincronizados com o amor; zoom e som são só deste aparelho.</p>
+            <div class="nf-card-actions nf-settings-actions">
+                <button type="button" class="nf-btn nf-btn-ghost" id="nf-settings-reset">Restaurar padrões</button>
+                <button type="button" class="nf-btn nf-btn-primary" data-close="nf-settings-modal">Pronto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 💾 Salvos: 4 espaços neste aparelho + imagem/backup -->
+    <div class="nf-modal" id="nf-saves-modal" hidden>
+        <div class="nf-modal-backdrop" data-close="nf-saves-modal"></div>
+        <div class="nf-card nf-saves-card" role="dialog" aria-modal="true" aria-labelledby="nf-saves-title">
+            <button type="button" class="nf-x nf-modal-x" data-close="nf-saves-modal" title="Fechar">✕</button>
+            <h2 id="nf-saves-title">Salvos 💾</h2>
+            <p class="nf-saves-lead">Guarde até 4 versões do plano neste aparelho. Carregar um salvo substitui o plano atual (se estiverem em uma sala, vale para vocês dois).</p>
+            <div class="nf-slots" id="nf-slots"></div>
+            <div class="nf-saves-actions">
+                <button type="button" class="nf-btn nf-btn-ghost nf-btn-small" id="nf-saves-png"><i class="fa fa-picture-o"></i> Salvar imagem (PNG)</button>
+                <button type="button" class="nf-btn nf-btn-ghost nf-btn-small" id="nf-saves-json"><i class="fa fa-file-code-o"></i> Exportar plano (.json)</button>
+                <button type="button" class="nf-btn nf-btn-ghost nf-btn-small" id="nf-saves-import"><i class="fa fa-folder-open-o"></i> Importar plano</button>
+            </div>
+        </div>
+    </div>
 
     <!-- 💬 Chat estilo Stardew Valley (T abre · Enter envia · Esc fecha) -->
     <div class="nf-chat" id="nf-chat">
@@ -587,17 +668,17 @@
     <script src="vendor/modernizr.min.js"></script>
     <script src="vendor/foundation.min.js"></script>
 
-    <script src="js/data/sprites.js?v=20261225"></script>
-    <script src="js/data/layouts.js?v=20261225"></script>
-    <script src="js/engine/building.js?v=20261225"></script>
-    <script src="js/engine/brush.js?v=20261225"></script>
-    <script src="js/engine/board.js?v=20261225"></script>
+    <script src="js/data/sprites.js?v=20261227"></script>
+    <script src="js/data/layouts.js?v=20261227"></script>
+    <script src="js/engine/building.js?v=20261227"></script>
+    <script src="js/engine/brush.js?v=20261227"></script>
+    <script src="js/engine/board.js?v=20261227"></script>
 
     <script src="vendor/qrcode.js"></script>
     <script src="vendor/qrcode_UTF8.js"></script>
     <script src="vendor/mqtt.min.js"></script>
-    <script src="js/sync.js?v=20261225"></script>
-    <script src="js/app.js?v=20261225"></script>
+    <script src="js/sync.js?v=20261227"></script>
+    <script src="js/app.js?v=20261227"></script>
     <script>
         $(document).foundation();
     </script>

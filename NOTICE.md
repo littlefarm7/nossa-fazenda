@@ -47,6 +47,23 @@ Modifications made in this version (2026)
     the first three-way merge; offline edits and concurrent edits now converge
     without losing items.
   - Optional MIT-licensed VT323 pixel font (fonts/vt323-latin.woff2, OFL).
+  - Settings modal (inspired by stardewplanner.com): farm (layout) select,
+    greenhouse broken/fixed, season (spring/summer/fall/winter for the standard
+    farm, using seasonal composite backgrounds from stardewplanner.com saved in
+    img/layouts/seasons/), collision on/off, effect highlights (sprinklers,
+    scarecrows, bee houses, junimo huts), grid, chat sounds, zoom 50%-150%
+    (CSS transform on #editor with zoom-aware coordinate conversion and
+    tooltips), restore defaults.
+  - Saves modal (inspired by stardewplanner.com): four local save slots
+    (save/overwrite/load/delete), plus PNG image, export plan (.json) and
+    import plan actions.
+  - "Zerar cache" button (download menu + drawer): clears all nossaFazenda.*
+    localStorage keys, session client id, Cache Storage and IndexedDB entries,
+    leaves the shared room and reloads fresh (without ?p=), without triggering
+    a last-moment save.
+  - Eraser fixes: tile erasing was blocked by the unknown-tile guard; erasing
+    now supports single clicks and drags, erasing buildings, keyboard E toggle,
+    and clear() tolerates null cells left by the eraser.
   - PNG map export kept client-side; server-side render (upload.farm), save-file
     import, ads, analytics and external CDNs were removed.
   - Engine fixes: stable building IDs, preserved restrictions, stale async

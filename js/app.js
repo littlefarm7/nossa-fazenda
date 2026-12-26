@@ -16,6 +16,8 @@
     var KEY_DRAFT = 'nossaFazenda.v1.draft';
     var KEY_ROOMS = 'nossaFazenda.v1.rooms';
     var KEY_CLIENT = 'nossaFazenda.v1.clientId';
+    var KEY_SLOTS = 'nossaFazenda.v1.slots';
+    var KEY_PREFS = 'nossaFazenda.v1.prefs';
     var MAX_UNDO = 60;
     var TILE = 16;
 
@@ -107,6 +109,8 @@
     var emoteBubbleTimer = null;
     var chatAudioCtx = null;
     var chatOfflineHintShown = false;
+    var cacheClearing = false;
+    var prefs = { zoom: 1, chatSound: true };
 
     /* --------------------------- 💛 declaração de amor --------------------------- */
     // Aparece TODA VEZ que o aplicativo inicia (a cada carregamento da página).
@@ -219,7 +223,8 @@
             freemode: false,
             objectCount: false,
             tooltips: true,
-            restriction: true
+            restriction: true,
+            season: 'spring'
         };
     }
     function defaultDoc(layoutName) {
@@ -251,6 +256,7 @@
         out.objectCount = !!o.objectCount;
         out.tooltips = o.tooltips === undefined ? true : !!o.tooltips;
         out.restriction = o.restriction === undefined ? true : !!o.restriction;
+        out.season = ['spring', 'summer', 'fall', 'winter'].indexOf(o.season) !== -1 ? o.season : 'spring';
         return out;
     }
 
@@ -375,7 +381,8 @@
                 freemode: !!board.brush.freemode,
                 objectCount: isOn('.count-switch'),
                 tooltips: isOn('.tooltip-switch'),
-                restriction: !!board.restrictionCheck
+                restriction: !!board.restrictionCheck,
+                season: ['spring', 'summer', 'fall', 'winter'].indexOf(board.currentSeason) !== -1 ? board.currentSeason : 'spring'
             }
         };
     }
@@ -439,6 +446,7 @@
         });
         flat['o:layout'] = (doc && doc.layout) || 'regular';
         var opts = (doc && doc.options) || defaultOptions();
+        flat['o:season'] = ['spring', 'summer', 'fall', 'winter'].indexOf(opts.season) !== -1 ? opts.season : 'spring';
         OPTION_KEYS.forEach(function (k) {
             var v;
             if (k.indexOf('.') !== -1) { var p = k.split('.'); v = opts[p[0]] ? opts[p[0]][p[1]] : false; }
@@ -503,6 +511,7 @@
             if (k.indexOf('.') !== -1) { var p = k.split('.'); doc.options[p[0]][p[1]] = v; }
             else doc.options[k] = v;
         });
+        doc.options.season = ['spring', 'summer', 'fall', 'winter'].indexOf(flat['o:season']) !== -1 ? flat['o:season'] : 'spring';
         var m = defaultMeta();
         m.names = { me: cleanStr(flat['m:names.me'] || '', 20), love: cleanStr(flat['m:names.love'] || '', 20) };
         m.goals = [];
@@ -626,6 +635,7 @@
         board.loadLayout(layout);
         if (farmData) board.importData(farmData);
         renderCount();
+        applyZoom(prefs.zoom || 1);
     }
 
     function setToggle($el, on) {
@@ -674,7 +684,12 @@
 
         setToggle($('.restriction-check'), opts.restriction);
         board.restrictionCheck = !!opts.restriction;
+
+        board.currentSeason = opts.season;
+        board.applySeason(opts.season);
+
         renderCount();
+        syncSettingsUI();
     }
 
     function applyDoc(doc, opts) {
@@ -780,7 +795,7 @@
     function saveNow() {
         clearTimeout(saveTimer);
         saveTimer = null;
-        if (!board) return;
+        if (!board || cacheClearing) return;
         var state = { doc: captureDoc(), meta: clone(meta), stamps: clone(stamps), ts: nowMs() };
         if (roomId) {
             var rooms = readJSON(KEY_ROOMS, {}) || {};
@@ -956,6 +971,7 @@
     }
 
     function playChatBlip() {
+        if (prefs.chatSound === false) return;
         try {
             var AC = global.AudioContext || global.webkitAudioContext;
             if (!AC) return;
@@ -1667,6 +1683,188 @@
         setTimeout(updateShareModal, 50);
     }
 
+    /* --------------------------- zoom (preferência do aparelho) --------------------------- */
+    function savePrefs() {
+        writeJSON(KEY_PREFS, { zoom: prefs.zoom, chatSound: prefs.chatSound });
+    }
+
+    function applyZoom(z) {
+        z = Math.max(0.5, Math.min(1.5, +z || 1));
+        prefs.zoom = z;
+        savePrefs();
+        if (board) board.zoom = z;
+        var $svg = $('#editor');
+        if (!$svg.length || !board) return;
+        var layout = board.layout || {};
+        var w = Math.max(layout.width || 1280, 1280), h = Math.max(layout.height || 1040, 1040);
+        $svg.attr({ width: w, height: h }).css({ transform: 'scale(' + z + ')', transformOrigin: 'top left', width: w + 'px', height: h + 'px' });
+        $('#nf-editor').css({ width: Math.round(w * z) + 'px', height: Math.round(h * z) + 'px' });
+    }
+
+    /** aplica uma mudança de opção vinda dos modais e já carimba/salva/publica */
+    function nudgeLocalChange() {
+        var r = refreshLocalChanges();
+        if (r.docChanged) {
+            undoStack.push(lastDocSnapshot);
+            if (undoStack.length > MAX_UNDO) undoStack.shift();
+            redoStack = [];
+            lastDocSnapshot = r.docSnap;
+            updateUndoButtons();
+        }
+        if (r.docChanged || r.stamped) onLocalDocChanged();
+    }
+
+    /* --------------------------- configurações (Settings) --------------------------- */
+    function layoutLabel(name) {
+        var $item = $('.switch-layout[data-layout="' + name + '"]');
+        if ($item.length) return $.trim($item.first().text());
+        return (layouts[name] && (layouts[name].prettyName || layouts[name].name)) || name;
+    }
+
+    function fillFarmSelect() {
+        var $sel = $('#nf-set-farm');
+        if (!$sel.length || $sel.data('filled')) return;
+        $sel.data('filled', true);
+        $sel.empty();
+        var seen = {};
+        Object.keys(layouts).forEach(function (k) {
+            if (seen[k] || !layouts[k]) return;
+            seen[k] = true;
+            $sel.append($('<option>').val(k).text(layoutLabel(k) + (layouts[k].official === false ? ' (mod)' : '')));
+        });
+    }
+
+    function syncSettingsUI() {
+        if (!$('#nf-settings-modal').length) return;
+        if (board) {
+            $('#nf-set-farm').val(board.layout.name);
+            $('#nf-set-greenhouse').val(board.greenhouse && board.greenhouse.type === 'greenhouse-fixed' ? 'fixed' : 'broken');
+            $('#nf-set-season').val(['spring', 'summer', 'fall', 'winter'].indexOf(board.currentSeason) !== -1 ? board.currentSeason : 'spring');
+            $('#nf-set-collision').val(board.restrictionCheck ? 'on' : 'off');
+        }
+        $('#nf-set-hl-sprinkler').prop('checked', isOn(HIGHLIGHT_CLASSES.sprinkler));
+        $('#nf-set-hl-scarecrow').prop('checked', isOn(HIGHLIGHT_CLASSES.scarecrow));
+        $('#nf-set-hl-bee').prop('checked', isOn(HIGHLIGHT_CLASSES.hive));
+        $('#nf-set-hl-junimo').prop('checked', isOn(HIGHLIGHT_CLASSES.junimo));
+        $('#nf-set-grid').prop('checked', isOn('.hide-stuff'));
+        $('#nf-set-sound').prop('checked', prefs.chatSound !== false);
+        var pct = Math.round((prefs.zoom || 1) * 100);
+        $('#nf-set-zoom').val(pct);
+        $('#nf-set-zoom-val').text(pct + '%');
+    }
+
+    function openSettings() {
+        if (chatOpen) closeChat();
+        fillFarmSelect();
+        syncSettingsUI();
+        $('#nf-settings-modal').prop('hidden', false);
+    }
+
+    function switchFarmLayout(name) {
+        if (!layouts[name] || !board || name === board.layout.name) return;
+        stopHeartStamp();
+        var doc = captureDoc();
+        doc.layout = name;
+        undoStack.push(lastDocSnapshot);
+        if (undoStack.length > MAX_UNDO) undoStack.shift();
+        redoStack = [];
+        applyDoc(doc, { resetHistory: false });
+        commitLocalApply();
+        syncSettingsUI();
+    }
+
+    /* --------------------------- salvos (4 espaços) --------------------------- */
+    function readSlots() {
+        var sl = readJSON(KEY_SLOTS, {});
+        return (sl && typeof sl === 'object') ? sl : {};
+    }
+
+    function slotSummary(slot) {
+        if (!slot || !slot.doc) return '';
+        var d = new Date(slot.ts || Date.now());
+        function p(n) { return n < 10 ? '0' + n : '' + n; }
+        var farm = slot.doc.farm || { tiles: [], buildings: [] };
+        var names = (slot.meta && slot.meta.names) || {};
+        var who = [names.me, names.love].filter(Boolean).join(' 💛 ');
+        return p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) +
+            ' · ' + ((farm.tiles || []).length + (farm.buildings || []).length) + ' itens' + (who ? ' · ' + who : '');
+    }
+
+    function renderSlots() {
+        var $wrap = $('#nf-slots');
+        if (!$wrap.length) return;
+        var slots = readSlots();
+        $wrap.empty();
+        for (var i = 1; i <= 4; i++) {
+            (function (idx) {
+                var slot = slots[idx];
+                var has = !!(slot && slot.doc);
+                var $card = $('<div class="nf-slot">').toggleClass('is-empty', !has);
+                var $head = $('<div class="nf-slot-head">')
+                    .append($('<b>').text('Espaço ' + idx))
+                    .append($('<span class="nf-slot-info">').text(has ? slotSummary(slot) : 'vazio'));
+                var $actions = $('<div class="nf-slot-actions">');
+                $actions.append($('<button type="button" class="nf-btn nf-btn-small nf-btn-primary">').text(has ? 'Sobrescrever' : 'Salvar aqui').on('click', function () { saveSlot(idx); }));
+                $actions.append($('<button type="button" class="nf-btn nf-btn-small nf-btn-ghost">').text('Carregar').prop('disabled', !has).on('click', function () { loadSlot(idx, slot); }));
+                $actions.append($('<button type="button" class="nf-btn nf-btn-small nf-btn-ghost">').text('Apagar').prop('disabled', !has).on('click', function () { deleteSlot(idx); }));
+                $card.append($head).append($actions);
+                $wrap.append($card);
+            })(i);
+        }
+    }
+
+    function saveSlot(idx) {
+        var slots = readSlots();
+        if (slots[idx] && slots[idx].doc && !global.confirm('O espaço ' + idx + ' já tem um plano salvo. Sobrescrever?')) return;
+        slots[idx] = { ts: Date.now(), doc: captureDoc(), meta: clone(meta), stamps: clone(stamps) };
+        writeJSON(KEY_SLOTS, slots);
+        renderSlots();
+        toast('Plano salvo no espaço ' + idx + '! 💾');
+    }
+
+    function loadSlot(idx, slot) {
+        if (!slot || !slot.doc) return;
+        var extra = roomId ? '\n\nVocês estão em uma sala compartilhada: o plano carregado também vai para o aparelho do amor.' : '';
+        if (!global.confirm('Carregar o plano do espaço ' + idx + '? O plano atual será substituído.' + extra)) return;
+        var oldFlat = lastFlat, oldDocSnap = lastDocSnapshot;
+        undoStack.push(oldDocSnap);
+        if (undoStack.length > MAX_UNDO) undoStack.shift();
+        redoStack = [];
+        applying = true;
+        try {
+            applyDoc(sanitizeDoc(slot.doc), { resetHistory: false });
+            meta = sanitizeMeta(slot.meta);
+            stamps = sanitizeStamps(slot.stamps);
+            stampMissing(slot.ts || nowMs());
+            renderMetaUI();
+        } finally { applying = false; }
+        lastFlat = oldFlat;
+        lastDocSnapshot = oldDocSnap;
+        var r = refreshLocalChanges();
+        lastDocSnapshot = r.docSnap;
+        updateUndoButtons();
+        onLocalDocChanged();
+        saveNow();
+        closeModal('nf-saves-modal');
+        toast('Plano do espaço ' + idx + ' carregado! 💾');
+    }
+
+    function deleteSlot(idx) {
+        var slots = readSlots();
+        if (!slots[idx]) return;
+        if (!global.confirm('Apagar o plano salvo no espaço ' + idx + '?')) return;
+        delete slots[idx];
+        writeJSON(KEY_SLOTS, slots);
+        renderSlots();
+        toast('Espaço ' + idx + ' apagado. 🧹');
+    }
+
+    function openSaves() {
+        if (chatOpen) closeChat();
+        renderSlots();
+        $('#nf-saves-modal').prop('hidden', false);
+    }
+
     /* ------------------------------ exportar ------------------------------ */
     function dateStamp() {
         var d = new Date();
@@ -1703,9 +1901,11 @@
             img.onload = function () {
                 var rect = $('#editor')[0].getBoundingClientRect();
                 var canvas = document.createElement('canvas');
-                var scale = 1;
-                canvas.width = Math.round((rect.width || 1280) * scale);
-                canvas.height = Math.round((rect.height || 1040) * scale);
+                // exporta sempre no tamanho lógico (independente do zoom na tela)
+                var logicalW = +($('#editor').attr('width')) || 1280;
+                var logicalH = +($('#editor').attr('height')) || 1040;
+                canvas.width = Math.round(logicalW);
+                canvas.height = Math.round(logicalH);
                 canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
                 callback(canvas);
             };
@@ -1786,6 +1986,58 @@
         applyDoc(doc, { resetHistory: false });
         commitLocalApply();
         toast('Mapa limpo! Bora de novo 🌱');
+    }
+
+    /* --------------------------- zerar cache do aparelho --------------------------- */
+    function clearAppCache() {
+        var inRoom = !!roomId;
+        var msg = 'Zerar o cache deste aparelho?\n\nIsso apaga deste navegador: rascunho local, planos salvos em cache, nomes, metas e preferências' +
+            (inRoom ? ', e sai da sala compartilhada atual' : '') +
+            '.\n\nO plano guardado na sala compartilhada (para vocês dois) NÃO é apagado, e um backup em .json também não é afetado. A página vai recarregar do zero.';
+        if (!global.confirm(msg)) return;
+        cacheClearing = true;
+        try { clearTimeout(saveTimer); } catch (e0) { /* ignore */ }
+        saveTimer = null;
+        try { if (chatOpen) closeChat(); } catch (e1) { /* ignore */ }
+        try { if (nfsync && roomId) nfsync.leave(false); } catch (e2) { /* ignore */ }
+        try {
+            var toRemove = [];
+            for (var i = 0; i < global.localStorage.length; i++) {
+                var k = global.localStorage.key(i);
+                if (k && k.indexOf('nossaFazenda.') === 0) toRemove.push(k);
+            }
+            toRemove.forEach(function (key) {
+                try { global.localStorage.removeItem(key); } catch (e3) { /* ignore */ }
+            });
+        } catch (e4) { /* ignore */ }
+        try { global.sessionStorage.removeItem(KEY_CLIENT); } catch (e5) { /* ignore */ }
+        // se o navegador tiver armazenamento de cache (PWA/arquivos), limpa também
+        try {
+            if (global.caches && global.caches.keys) {
+                global.caches.keys().then(function (names) {
+                    (names || []).forEach(function (n) { try { global.caches.delete(n); } catch (e6) { /* ignore */ } });
+                }).catch(function () {});
+            }
+        } catch (e7) { /* ignore */ }
+        try {
+            if (global.indexedDB && global.indexedDB.databases) {
+                global.indexedDB.databases().then(function (dbs) {
+                    (dbs || []).forEach(function (d) {
+                        if (d && d.name) { try { global.indexedDB.deleteDatabase(d.name); } catch (e8) { /* ignore */ } }
+                    });
+                }).catch(function () {});
+            }
+        } catch (e9) { /* ignore */ }
+        // recarrega do zero: sem o código da sala e com um parâmetro novo para o navegador buscar os arquivos atualizados
+        try {
+            var url = new URL(global.location.href);
+            url.search = '';
+            url.hash = '';
+            url.searchParams.set('fresh', String(Date.now()));
+            global.location.replace(url.toString());
+        } catch (e10) {
+            global.location.href = global.location.pathname;
+        }
     }
 
     /* ------------------------------ contagem ------------------------------ */
@@ -1951,6 +2203,8 @@
         if (key === 'escape') {
             if (chatOpen) { closeChat(); return; }
             if ($('#nf-notes').hasClass('open')) { closeDrawer(); return; }
+            if (!$('#nf-settings-modal').prop('hidden')) { closeModal('nf-settings-modal'); return; }
+            if (!$('#nf-saves-modal').prop('hidden')) { closeModal('nf-saves-modal'); return; }
             if (!$('#nf-share-modal').prop('hidden')) { closeModal('nf-share-modal'); return; }
             if (stamping) { stopHeartStamp(); return; }
         }
@@ -2116,6 +2370,68 @@
         $('#nf-wave-btn').on('click', function (e) { e.preventDefault(); sendLoveEvent('wave'); });
         $('#nf-kiss-btn').on('click', function (e) { e.preventDefault(); sendLoveEvent('kiss'); });
 
+        // configurações
+        $('#nf-settings-btn').on('click', function (e) { e.preventDefault(); openSettings(); });
+        $('#nf-set-farm').on('change', function () { switchFarmLayout($(this).val()); });
+        $('#nf-set-greenhouse').on('change', function () {
+            var want = $(this).val() === 'fixed';
+            var cur = !!(board.greenhouse && board.greenhouse.type === 'greenhouse-fixed');
+            if (want !== cur) board.toggleGreenhouse(want ? 'greenhouse-fixed' : 'greenhouse');
+            setToggle($('.greenhouse-switch'), want);
+            nudgeLocalChange();
+        });
+        $('#nf-set-season').on('change', function () {
+            var season = $(this).val();
+            if (['spring', 'summer', 'fall', 'winter'].indexOf(season) === -1) season = 'spring';
+            board.currentSeason = season;
+            board.applySeason(season);
+            nudgeLocalChange();
+        });
+        $('#nf-set-collision').on('change', function () {
+            var on = $(this).val() === 'on';
+            setToggle($('.restriction-check'), on);
+            board.restrictionCheck = on;
+            nudgeLocalChange();
+        });
+        $('#nf-set-hl-sprinkler, #nf-set-hl-scarecrow, #nf-set-hl-bee, #nf-set-hl-junimo').on('change', function () {
+            var map = { 'nf-set-hl-sprinkler': 'sprinkler', 'nf-set-hl-scarecrow': 'scarecrow', 'nf-set-hl-bee': 'hive', 'nf-set-hl-junimo': 'junimo' };
+            var type = map[this.id], on = this.checked;
+            setToggle($(HIGHLIGHT_CLASSES[type]), on);
+            if (on) board.showHighlights(type); else board.hideHighlights(type);
+            nudgeLocalChange();
+        });
+        $('#nf-set-grid').on('change', function () {
+            var on = this.checked;
+            setToggle($('.hide-stuff'), on);
+            if (on) board.showStuff(); else board.hideStuff();
+            nudgeLocalChange();
+        });
+        $('#nf-set-sound').on('change', function () {
+            prefs.chatSound = !!this.checked;
+            savePrefs();
+        });
+        $('#nf-set-zoom').on('input change', function () {
+            var z = Math.max(50, Math.min(150, +this.value || 100)) / 100;
+            applyZoom(z);
+            $('#nf-set-zoom-val').text(Math.round(z * 100) + '%');
+        });
+        $('#nf-settings-reset').on('click', function (e) {
+            e.preventDefault();
+            applyOptions(defaultOptions());
+            nudgeLocalChange();
+            applyZoom(1);
+            prefs.chatSound = true;
+            savePrefs();
+            syncSettingsUI();
+            toast('Configurações restauradas. ⚙️');
+        });
+
+        // salvos
+        $('#nf-saves-btn').on('click', function (e) { e.preventDefault(); openSaves(); });
+        $('#nf-saves-png').on('click', function (e) { e.preventDefault(); exportPng(); });
+        $('#nf-saves-json').on('click', function (e) { e.preventDefault(); exportJson(); });
+        $('#nf-saves-import').on('click', function (e) { e.preventDefault(); closeModal('nf-saves-modal'); $('#nf-import-file').trigger('click'); });
+
         // exportar / importar / resetar
         $('#nf-export-png').on('click', function (e) { e.preventDefault(); exportPng(); });
         $('#nf-export-json').on('click', function (e) { e.preventDefault(); exportJson(); });
@@ -2125,6 +2441,7 @@
             this.value = '';
         });
         $('#nf-reset').on('click', function (e) { e.preventDefault(); resetMap(); });
+        $('#nf-clear-cache, #nf-clear-cache-drawer').on('click', function (e) { e.preventDefault(); clearAppCache(); });
 
         // welcome
         $('#nf-welcome-continue').on('click', onWelcomeContinue);
@@ -2164,7 +2481,9 @@
 
         // ao fechar a aba, salva na hora e tenta avisar que saiu (o LWT do MQTT cobre quedas bruscas)
         $(global).on('pagehide', function () {
-            try { if (board) saveNow(); } catch (e) { /* ignore */ }
+            if (!cacheClearing) {
+                try { if (board) saveNow(); } catch (e) { /* ignore */ }
+            }
             if (nfsync && roomId) { try { nfsync.leave(true); } catch (e) { /* ignore */ } }
         });
     }
@@ -2174,6 +2493,10 @@
         profile = readJSON(KEY_PROFILE, { me: '', love: '' }) || {};
         profile.me = cleanStr(profile.me, 20).trim();
         profile.love = cleanStr(profile.love, 20).trim();
+
+        prefs = readJSON(KEY_PREFS, { zoom: 1, chatSound: true }) || { zoom: 1, chatSound: true };
+        prefs.zoom = Math.max(0.5, Math.min(1.5, +prefs.zoom || 1));
+        prefs.chatSound = prefs.chatSound !== false;
 
         try {
             clientId = global.sessionStorage.getItem(KEY_CLIENT) || '';
@@ -2302,6 +2625,11 @@
         stampHeartAt: function (x, y) { return stampHeart(x, y); },
         saveNow: saveNow,
         toast: toast,
+        clearCache: clearAppCache,
+        openSettings: openSettings,
+        openSaves: openSaves,
+        applyZoom: applyZoom,
+        getPrefs: function () { return prefs; },
         chat: {
             open: openChat,
             close: closeChat,

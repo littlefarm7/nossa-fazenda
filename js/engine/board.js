@@ -664,8 +664,9 @@ Board.prototype.showBuildingTooltip = function showBuildingTooltip(building){
             tileTooltip.remove();
         }
 
-        const x = +building.x + (building.artDx || 0);
-        const y = +building.y + (building.artDy || 0);
+        const zoom = +building.board.zoom || 1;
+        const x = (+building.x + (building.artDx || 0)) * zoom;
+        const y = (+building.y + (building.artDy || 0)) * zoom;
 
         const tooltip = document.createElement('div');
         tooltip.style = `position: absolute; top: ${Math.max(4, y - 26)}px; left: ${x}px;`;
@@ -812,8 +813,14 @@ Board.prototype.snap = function snap(pos) {
 Board.normalizePos = function normalizePos(e, newTarget, snap) {
     var target = (newTarget || e.currentTarget);
     var rect = target.getBoundingClientRect();
-    var offsetX = e.clientX - rect.left;
-    var offsetY = e.clientY - rect.top;
+    // Nossa Fazenda: converte coordenadas da tela para coordenadas lógicas do SVG
+    // (funciona com zoom aplicado via CSS transform no #editor)
+    var logicalW = 0;
+    try { logicalW = +(target.getAttribute('width') || 0) || 0; } catch (err) { logicalW = 0; }
+    if (!logicalW && target.viewBox && target.viewBox.baseVal) logicalW = target.viewBox.baseVal.width || 0;
+    var scale = (rect.width && logicalW) ? (logicalW / rect.width) : 1;
+    var offsetX = (e.clientX - rect.left) * scale;
+    var offsetY = (e.clientY - rect.top) * scale;
 
     if (snap) {
         offsetX = Math.floor(offsetX / snap) * snap;
@@ -824,6 +831,20 @@ Board.normalizePos = function normalizePos(e, newTarget, snap) {
         x: offsetX,
         y: offsetY
     }
+};
+
+/** troca o cenário do mapa Padrão conforme a estação (sprites sazonais) */
+Board.prototype.applySeason = function applySeason(season) {
+    if (!this.background || !this.layout) { return; }
+    var s = ['spring', 'summer', 'fall', 'winter'].indexOf(season) !== -1 ? season : 'spring';
+    this.currentSeason = s;
+    var url;
+    if (this.layout.name === 'regular') {
+        url = 'img/layouts/seasons/standard-' + s + '.jpg';
+    } else {
+        url = 'img/layouts/' + this.layout.backgroundImage;
+    }
+    this.background.attr({ href: Board.toFullPath(url) });
 };
 
 /**
